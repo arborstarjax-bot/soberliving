@@ -971,6 +971,7 @@ export async function submitStaffSignoff(
   for (const k of witnessKeys) {
     signatures[k] = signature;
     formData[`${k}_date`] = date;
+    formData[`${k}_printed_name`] = printedName;
   }
   signatures.release_of_information_witness = signature;
   formData.roi_witness_printed_name = printedName;
@@ -987,8 +988,9 @@ export async function submitStaffSignoff(
   if (updateErr) return err(updateErr.message);
 
   // Replace the intake packet in storage with the regenerated PDF
-  // that includes the staff sign-off. Keep the original storage
-  // path if there is one so the `documents` row stays valid.
+  // that includes the staff sign-off. Always write a fresh object path:
+  // storage/CDN responses can cache the pre-signoff PDF when the same
+  // path is overwritten, which made signed packets appear unsigned.
   const { data: existingDoc } = await adminClient
     .from("documents")
     .select("id, storage_path")
@@ -999,9 +1001,7 @@ export async function submitStaffSignoff(
     .maybeSingle();
 
   const pdfBuffer = Buffer.from(pdfBase64, "base64");
-  const fileName =
-    existingDoc?.storage_path ??
-    `${userId}/intake-packet-${Date.now()}.pdf`;
+  const fileName = `${userId}/intake-packet-${Date.now()}.pdf`;
 
   const { error: uploadErr } = await adminClient.storage
     .from("documents")
@@ -1018,6 +1018,7 @@ export async function submitStaffSignoff(
     await adminClient
       .from("documents")
       .update({
+        storage_path: fileName,
         file_size: pdfBuffer.length,
         updated_at: new Date().toISOString(),
       })
@@ -1030,6 +1031,13 @@ export async function submitStaffSignoff(
       storage_path: fileName,
       file_size: pdfBuffer.length,
     });
+  }
+
+  if (existingDoc?.storage_path && existingDoc.storage_path !== fileName) {
+    await adminClient.storage
+      .from("documents")
+      .remove([existingDoc.storage_path])
+      .catch(() => {});
   }
 
   await logActivity({

@@ -7,7 +7,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { requireAuth } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { notifyHouseStaff } from "@/lib/notifications";
-import { isUserInWorkspace } from "@/lib/workspace";
+import { getWorkspaceSettings, isUserInWorkspace } from "@/lib/workspace";
+import { normalizeIntakeSections } from "@/lib/intake-config";
 
 export async function saveIntakeProgress(formData: Record<string, unknown>, signatures: Record<string, string>) {
   const user = await requireAuth();
@@ -166,9 +167,19 @@ export async function submitQuickSignup(
   const emergencyRelationship = (formData.get("emergency_relationship") as string)?.trim() || null;
   const moveInDate = (formData.get("move_in_date") as string)?.trim() ?? new Date().toISOString().split("T")[0];
 
+  const wsSettings = user.workspace_id
+    ? await getWorkspaceSettings(user.workspace_id)
+    : null;
+  const intakeSections = normalizeIntakeSections(wsSettings?.intake_sections);
+
   if (!firstName || !lastName) return err("Name is required");
   if (!phone) return err("Phone number is required");
-  if (!emergencyName || !emergencyPhone) return err("Emergency contact is required");
+  if (
+    intakeSections.emergency_contacts &&
+    (!emergencyName || !emergencyPhone)
+  ) {
+    return err("Emergency contact is required");
+  }
 
   const fullName = `${firstName} ${lastName}`;
 
@@ -200,6 +211,9 @@ export async function submitQuickSignup(
         emergency_contact_name: emergencyName,
         emergency_contact_phone: emergencyPhone,
         emergency_contact_relationship: emergencyRelationship,
+        emergency_contact_1_name: emergencyName,
+        emergency_contact_1_phone: emergencyPhone,
+        emergency_contact_1_relationship: emergencyRelationship,
         move_in_date: moveInDate,
         quick_signup: true,
       },
