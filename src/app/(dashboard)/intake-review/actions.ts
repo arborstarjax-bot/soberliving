@@ -1014,23 +1014,25 @@ export async function submitStaffSignoff(
     return err(`Could not upload signed packet: ${uploadErr.message}`);
   }
 
-  if (existingDoc) {
-    await adminClient
-      .from("documents")
-      .update({
+  const { error: documentError } = existingDoc
+    ? await adminClient
+        .from("documents")
+        .update({
+          storage_path: fileName,
+          file_size: pdfBuffer.length,
+        })
+        .eq("id", existingDoc.id)
+    : await adminClient.from("documents").insert({
+        user_id: userId,
+        name: "Intake Packet",
+        document_type: "intake_packet",
         storage_path: fileName,
         file_size: pdfBuffer.length,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", existingDoc.id);
-  } else {
-    await adminClient.from("documents").insert({
-      user_id: userId,
-      name: "Intake Packet",
-      document_type: "intake_packet",
-      storage_path: fileName,
-      file_size: pdfBuffer.length,
-    });
+      });
+
+  if (documentError) {
+    await adminClient.storage.from("documents").remove([fileName]).catch(() => {});
+    return err(`Could not link signed packet: ${documentError.message}`);
   }
 
   if (existingDoc?.storage_path && existingDoc.storage_path !== fileName) {
