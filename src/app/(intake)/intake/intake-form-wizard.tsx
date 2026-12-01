@@ -478,13 +478,21 @@ function Page1PersonalInfo({
   facilityName: string;
   sections: IntakeSectionsConfig;
 }) {
+  const visibleSections = [
+    "Personal information",
+    sections.vehicle ? "vehicle" : null,
+    sections.employment ? "employment" : null,
+    sections.emergency_contacts ? "emergency contacts" : null,
+    sections.recovery_info ? "recovery information" : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{facilityName} Resident Application</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Personal information, employment, and emergency contacts.
-        </p>
+        <p className="text-sm text-muted-foreground">{visibleSections}.</p>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

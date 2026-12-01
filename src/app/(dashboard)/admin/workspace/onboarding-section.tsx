@@ -688,12 +688,15 @@ export function OnboardingSection({
               onCheckedChange={setRequireRuleCheckoff}
             />
           </div>
+        </div>
 
+        <div className="space-y-3 rounded-md border p-3">
           <div>
             <Label htmlFor="director-name">Executive Director name</Label>
             <p className="text-sm text-muted-foreground">
               Printed on the commitment agreement as the counter-signing
-              &quot;Executive Director&quot;.
+              &quot;Executive Director&quot;. Saved separately so commitment settings
+              cannot block intake configuration.
             </p>
             <input
               id="director-name"
@@ -703,10 +706,17 @@ export function OnboardingSection({
               placeholder="e.g. James Kerr"
             />
           </div>
+          <Button
+            variant="outline"
+            onClick={() => handleSave(["director_name"])}
+            disabled={pending}
+          >
+            {pending ? "Saving..." : "Save Director Name"}
+          </Button>
         </div>
 
         <div className="flex items-center gap-3">
-          <Button onClick={() => handleSave(["intake_mode", "intake_steps", "intake_sections", "intake_standard_forms", "rules_text", "require_rule_checkoff", "director_name"])} disabled={pending}>
+          <Button onClick={() => handleSave(["intake_mode", "intake_steps", "intake_sections", "intake_standard_forms", "rules_text", "require_rule_checkoff"])} disabled={pending}>
             {pending ? "Saving..." : "Save Changes"}
           </Button>
         </div>
