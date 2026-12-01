@@ -8,10 +8,16 @@ import {
   getRoiIntroText,
   type PolicyPageContent,
 } from "./policy-text";
+import {
+  normalizeIntakeSections,
+  normalizeIntakeStandardForms,
+  type IntakeSectionsConfig,
+  type IntakeStandardFormsConfig,
+} from "@/lib/intake-config";
 
-// Geometry chosen to mirror the paper JSL Resident Application scan:
-// an inset decorative border, italic Times titles wrapped in en-dashes,
-// and inline form rows with underlined placeholders/values.
+// Geometry chosen for a paper-style resident application packet:
+// an inset border, italic Times titles wrapped in en-dashes, and
+// inline form rows with underlined placeholders/values.
 const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 const PAGE_BORDER_INSET = 28;
@@ -28,12 +34,26 @@ export interface StaffSignOff {
   date: string; // ISO yyyy-mm-dd
 }
 
+export interface IntakePdfConfig {
+  sections?: Partial<IntakeSectionsConfig>;
+  standardForms?: Partial<IntakeStandardFormsConfig>;
+}
+
 export async function generateIntakePdf(
   rawFormData: Record<string, string>,
   rawSignatures: Record<string, string>,
   staffSignOff?: StaffSignOff | null,
-  facilityName: string = "Sober Living"
+  facilityName: string = "Sober Living",
+  config?: IntakePdfConfig
 ): Promise<string> {
+  const intakeSections = normalizeIntakeSections(config?.sections);
+  const intakeStandardForms = normalizeIntakeStandardForms(
+    config?.standardForms
+  );
+  const visiblePolicies = getAllPolicies(facilityName).filter(
+    (policy) => intakeStandardForms[policy.id]
+  );
+
   // When staff has signed off, one signature+name+date fills every
   // staff/witness slot across the packet (application staff sig,
   // every policy's witness sig, ROI witness sig). If no sign-off
@@ -45,16 +65,18 @@ export async function generateIntakePdf(
     formData.application_staff_name = staffSignOff.printedName;
     formData.application_staff_date = staffSignOff.date;
     signatures.application_staff = staffSignOff.signature;
-    const allPolicies = getAllPolicies(facilityName);
-    for (const p of allPolicies) {
+    for (const p of visiblePolicies) {
       if (p.witnessKey) {
         signatures[p.witnessKey] = staffSignOff.signature;
         formData[`${p.witnessKey}_date`] = staffSignOff.date;
+        formData[`${p.witnessKey}_printed_name`] = staffSignOff.printedName;
       }
     }
-    signatures.release_of_information_witness = staffSignOff.signature;
-    formData.roi_witness_printed_name = staffSignOff.printedName;
-    formData.roi_witness_date = staffSignOff.date;
+    if (intakeStandardForms.release_of_information) {
+      signatures.release_of_information_witness = staffSignOff.signature;
+      formData.roi_witness_printed_name = staffSignOff.printedName;
+      formData.roi_witness_date = staffSignOff.date;
+    }
   }
 
   const pdf = await PDFDocument.create();
@@ -540,8 +562,25 @@ export async function generateIntakePdf(
     const sigData = signatures[opts.signatureKey];
     if (sigData) {
       try {
-        const sigBytes = await fetch(sigData).then((r) => r.arrayBuffer());
-        const sigImage = await pdf.embedPng(new Uint8Array(sigBytes));
+        const match = sigData.match(/^data:([^;,]+)?(;base64)?,(.*)$/);
+        if (!match) throw new Error("Unsupported signature data");
+        const mimeType = match[1] ?? "image/png";
+        const isBase64 = !!match[2];
+        const payload = match[3] ?? "";
+        let bytes: Uint8Array;
+        if (isBase64) {
+          const binary = atob(payload);
+          bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+        } else {
+          bytes = new TextEncoder().encode(decodeURIComponent(payload));
+        }
+        const sigImage =
+          mimeType === "image/jpeg" || mimeType === "image/jpg"
+            ? await pdf.embedJpg(bytes)
+            : await pdf.embedPng(bytes);
         const availableWidth = sigLineEnd - sigLineStart - 4;
         const aspectWidth = (sigImage.width / sigImage.height) * SIG_IMAGE_MAX_HEIGHT;
         const drawWidth = Math.min(aspectWidth, availableWidth);
@@ -632,74 +671,85 @@ export async function generateIntakePdf(
   ]);
 
   // — Vehicle —
-  drawSectionHeading("Vehicle");
-  drawYesNoField("Do you own a vehicle?", formData.owns_vehicle);
-  if (formData.owns_vehicle === "Yes") {
-    drawFieldRow([
-      { label: "Year", value: formData.vehicle_year },
-      { label: "Make", value: formData.vehicle_make },
-      { label: "Model", value: formData.vehicle_model },
-      { label: "Color", value: formData.vehicle_color },
-    ]);
-    drawFieldRow([
-      { label: "Plate State", value: formData.license_plate_state },
-      { label: "Plate Number", value: formData.license_plate_number },
-      { label: "Plate Exp (mo/yr)", value: formData.license_plate_expiration },
-    ]);
-    drawFieldRow([
-      { label: "Insurance Co.", value: formData.insurance_company },
-      { label: "Policy #", value: formData.insurance_policy_number },
-      { label: "Insurance Exp.", value: formData.insurance_expiration_date },
-    ]);
+  if (intakeSections.vehicle) {
+    drawSectionHeading("Vehicle");
+    drawYesNoField("Do you own a vehicle?", formData.owns_vehicle);
+    if (formData.owns_vehicle === "Yes") {
+      drawFieldRow([
+        { label: "Year", value: formData.vehicle_year },
+        { label: "Make", value: formData.vehicle_make },
+        { label: "Model", value: formData.vehicle_model },
+        { label: "Color", value: formData.vehicle_color },
+      ]);
+      drawFieldRow([
+        { label: "Plate State", value: formData.license_plate_state },
+        { label: "Plate Number", value: formData.license_plate_number },
+        { label: "Plate Exp (mo/yr)", value: formData.license_plate_expiration },
+      ]);
+      drawFieldRow([
+        { label: "Insurance Co.", value: formData.insurance_company },
+        { label: "Policy #", value: formData.insurance_policy_number },
+        { label: "Insurance Exp.", value: formData.insurance_expiration_date },
+      ]);
+    }
   }
 
   // — Recovery Info —
-  drawSectionHeading("Recovery Information");
-  drawInlineField("How did you hear about us?", formData.referral_source);
-  drawInlineField("Sobriety Date", formData.sobriety_date);
-  drawYesNoField(
-    "Do you plan on working a recovery program?",
-    formData.in_recovery_program
-  );
+  if (intakeSections.recovery_info) {
+    drawSectionHeading("Recovery Information");
+    drawInlineField("How did you hear about us?", formData.referral_source);
+    drawInlineField("Sobriety Date", formData.sobriety_date);
+    drawYesNoField(
+      "Do you plan on working a recovery program?",
+      formData.in_recovery_program
+    );
+  }
 
   // — Employment —
-  drawSectionHeading("Employment");
-  drawYesNoField("Currently working?", formData.currently_working);
-  if (formData.currently_working === "Yes") {
-    drawInlineField("Employer", formData.employer_name);
-    drawInlineField("Employer Phone", formData.employer_phone);
+  if (intakeSections.employment) {
+    drawSectionHeading("Employment");
+    drawYesNoField("Currently working?", formData.currently_working);
+    if (formData.currently_working === "Yes") {
+      drawInlineField("Employer", formData.employer_name);
+      drawInlineField("Employer Phone", formData.employer_phone);
+    }
   }
 
-  // — Emergency + Financial Contacts —
-  drawSectionHeading("Emergency Contacts");
-  drawFieldRow([
-    { label: "Name", value: formData.emergency_contact_1_name },
-    { label: "Relationship", value: formData.emergency_contact_1_relationship },
-    { label: "Phone No.", value: formData.emergency_contact_1_phone },
-  ]);
-  drawFieldRow([
-    { label: "Name", value: formData.emergency_contact_2_name },
-    { label: "Relationship", value: formData.emergency_contact_2_relationship },
-    { label: "Phone No.", value: formData.emergency_contact_2_phone },
-  ]);
-  // — Background Check —
-  drawSectionHeading("Background Check");
-  drawYesNoField(
-    "Ever convicted of a felony or misdemeanor?",
-    formData.convicted_felon
-  );
-  if (formData.convicted_felon === "Yes") {
-    drawInlineField("If yes, please explain", formData.conviction_explanation);
+  // — Emergency Contacts —
+  if (intakeSections.emergency_contacts) {
+    drawSectionHeading("Emergency Contacts");
+    drawFieldRow([
+      { label: "Name", value: formData.emergency_contact_1_name },
+      { label: "Relationship", value: formData.emergency_contact_1_relationship },
+      { label: "Phone No.", value: formData.emergency_contact_1_phone },
+    ]);
+    drawFieldRow([
+      { label: "Name", value: formData.emergency_contact_2_name },
+      { label: "Relationship", value: formData.emergency_contact_2_relationship },
+      { label: "Phone No.", value: formData.emergency_contact_2_phone },
+    ]);
   }
-  drawYesNoField(
-    "Sex Offender / Predator Status?",
-    formData.sex_offender
-  );
-  if (formData.sex_offender === "Yes") {
-    drawInlineField(
-      "If yes, please explain",
-      formData.sex_offender_explanation
+
+  // — Background Check —
+  if (intakeSections.background_check) {
+    drawSectionHeading("Background Check");
+    drawYesNoField(
+      "Ever convicted of a felony or misdemeanor?",
+      formData.convicted_felon
     );
+    if (formData.convicted_felon === "Yes") {
+      drawInlineField("If yes, please explain", formData.conviction_explanation);
+    }
+    drawYesNoField(
+      "Sex Offender / Predator Status?",
+      formData.sex_offender
+    );
+    if (formData.sex_offender === "Yes") {
+      drawInlineField(
+        "If yes, please explain",
+        formData.sex_offender_explanation
+      );
+    }
   }
   if (formData.additional_notes) {
     drawInlineField("Additional Notes", formData.additional_notes);
@@ -732,7 +782,7 @@ export async function generateIntakePdf(
   // POLICY PAGES (each on a fresh page)
   // ═══════════════════════════════════════════════════════════════
 
-  for (const policy of getAllPolicies(facilityName)) {
+  for (const policy of visiblePolicies) {
     await renderPolicy(policy, formData);
   }
 
@@ -740,6 +790,7 @@ export async function generateIntakePdf(
   // RELEASE OF INFORMATION
   // ═══════════════════════════════════════════════════════════════
 
+  if (intakeStandardForms.release_of_information) {
   newPage();
   drawTitle("Release of Information (ROI) — Emergency Contact");
   drawFieldRow([
@@ -779,10 +830,13 @@ export async function generateIntakePdf(
     printedName: { label: "Printed Name", value: formData.roi_witness_printed_name },
   });
 
+  }
+
   // ═══════════════════════════════════════════════════════════════
   // RESIDENT DOCUMENT RECEIPT ACKNOWLEDGMENT
   // ═══════════════════════════════════════════════════════════════
 
+  if (intakeStandardForms.document_receipt) {
   newPage();
   drawTitle("Resident Document Receipt Acknowledgment");
   drawParagraph(
@@ -801,6 +855,7 @@ export async function generateIntakePdf(
     signatureKey: "document_receipt",
     dateValue: formData.document_receipt_date,
   });
+  }
 
   // ───────────────────────────────────────────────────────────────
   // Footer on every page
@@ -868,6 +923,10 @@ export async function generateIntakePdf(
         label: policy.witnessLabel ?? "Witness Signature",
         signatureKey: policy.witnessKey,
         dateValue: formData[`${policy.witnessKey}_date`],
+        printedName: {
+          label: "Printed Name",
+          value: formData[`${policy.witnessKey}_printed_name`],
+        },
       });
     }
   }

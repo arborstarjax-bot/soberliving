@@ -21,6 +21,10 @@ import { SignOffResendButton } from "./signoff-resend-button";
 import { SendCheckInDialog } from "./check-ins/send-checkin-dialog";
 import { CheckInList } from "./check-ins/checkin-list";
 import { formatDateOnly } from "@/lib/timezone";
+import type {
+  IntakeSectionsConfig,
+  IntakeStandardFormsConfig,
+} from "@/lib/intake-config";
 
 function getSobrietyBadgeClasses(days: number): string {
   if (days >= 365) return "bg-blue-50 text-blue-700";
@@ -181,6 +185,8 @@ interface ResidentsTabsProps {
   requireCommitment?: boolean;
   requireApplication?: boolean;
   facilityName?: string;
+  intakeSections: IntakeSectionsConfig;
+  intakeStandardForms: IntakeStandardFormsConfig;
   resentApplications?: ResentApplication[];
 }
 
@@ -199,6 +205,8 @@ export function ResidentsTabs({
   requireCommitment = true,
   requireApplication = true,
   facilityName = "Sober Living",
+  intakeSections,
+  intakeStandardForms,
   resentApplications = [],
 }: ResidentsTabsProps) {
   const [topTab, setTopTab] = useState<string>("residents");
@@ -745,6 +753,8 @@ export function ResidentsTabs({
                       staffSignedOffAt={user.staffSignedOffAt}
                       requireCommitment={requireCommitment}
                       facilityName={facilityName}
+                      intakeSections={intakeSections}
+                      intakeStandardForms={intakeStandardForms}
                     />
                   </div>
                 ))}
@@ -948,6 +958,8 @@ export function ResidentsTabs({
                             formData={a.intakeFormData ?? {}}
                             signatures={a.intakeSignatures ?? {}}
                             facilityName={facilityName}
+                            intakeSections={intakeSections}
+                            intakeStandardForms={intakeStandardForms}
                           />
                         </div>
                       </div>

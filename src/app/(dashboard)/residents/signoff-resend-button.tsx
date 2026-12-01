@@ -16,6 +16,10 @@ import { SignaturePad } from "@/components/signature-pad";
 import { signOffResendApplication } from "./actions";
 import { generateIntakePdf } from "@/app/(intake)/intake/generate-pdf";
 import { getHouseToday } from "@/lib/timezone";
+import type {
+  IntakeSectionsConfig,
+  IntakeStandardFormsConfig,
+} from "@/lib/intake-config";
 
 interface Props {
   userId: string;
@@ -23,6 +27,8 @@ interface Props {
   formData: Record<string, unknown>;
   signatures: Record<string, string>;
   facilityName: string;
+  intakeSections: IntakeSectionsConfig;
+  intakeStandardForms: IntakeStandardFormsConfig;
 }
 
 export function SignOffResendButton({
@@ -31,6 +37,8 @@ export function SignOffResendButton({
   formData,
   signatures,
   facilityName,
+  intakeSections,
+  intakeStandardForms,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -61,7 +69,8 @@ export function SignOffResendButton({
           stringFormData,
           signatures,
           { signature, printedName: printedName.trim(), date },
-          facilityName
+          facilityName,
+          { sections: intakeSections, standardForms: intakeStandardForms }
         );
 
         const result = await signOffResendApplication(userId, {

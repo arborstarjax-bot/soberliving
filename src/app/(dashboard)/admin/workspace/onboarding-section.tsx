@@ -9,6 +9,14 @@ import { updateWorkspaceSettings } from "./actions";
 import { WORKSPACE_MODULES } from "@/lib/modules";
 import { REMINDER_TYPES } from "@/lib/reminders";
 import { TIMEZONE_OPTIONS } from "@/lib/timezone";
+import {
+  INTAKE_SECTION_OPTIONS,
+  INTAKE_STANDARD_FORM_OPTIONS,
+  normalizeIntakeSections,
+  normalizeIntakeStandardForms,
+  type IntakeSectionId,
+  type IntakeStandardFormId,
+} from "@/lib/intake-config";
 import type { WorkspaceSettings } from "@/lib/types";
 
 function Toggle({
@@ -101,6 +109,12 @@ export function OnboardingSection({
   const [intakeSteps, setIntakeSteps] = useState<
     { id: string; label: string; required?: boolean }[]
   >(settings?.intake_steps ?? []);
+  const [intakeSections, setIntakeSections] = useState(() =>
+    normalizeIntakeSections(settings?.intake_sections)
+  );
+  const [intakeStandardForms, setIntakeStandardForms] = useState(() =>
+    normalizeIntakeStandardForms(settings?.intake_standard_forms)
+  );
   const [rulesText, setRulesText] = useState(settings?.rules_text ?? "");
   const [directorName, setDirectorName] = useState(settings?.director_name ?? "");
   const [requireRuleCheckoff, setRequireRuleCheckoff] = useState(
@@ -152,6 +166,8 @@ export function OnboardingSection({
       pass_approver: passApprover,
       intake_mode: intakeMode,
       intake_steps: intakeSteps,
+      intake_sections: intakeSections,
+      intake_standard_forms: intakeStandardForms,
       rules_text: rulesText || null,
       require_rule_checkoff: requireRuleCheckoff,
       director_name: directorName || null,
@@ -201,7 +217,7 @@ export function OnboardingSection({
             <p className="text-sm text-muted-foreground">
               When enabled, new residents must complete the full intake application.
               When disabled, only basic info is collected (name, phone, email,
-              sobriety date, emergency contact, move-in date).
+              move-in date, plus any enabled recovery or emergency-contact fields).
             </p>
           </div>
           <Toggle
@@ -525,6 +541,64 @@ export function OnboardingSection({
           </div>
         </div>
 
+        <div className="space-y-3 rounded-md border p-3">
+          <div>
+            <Label>Application Sections</Label>
+            <p className="text-sm text-muted-foreground">
+              Choose what applicants see. Basic Info is always required.
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-4 rounded-md bg-muted/40 px-3 py-2">
+            <div>
+              <p className="text-sm font-medium">Basic Info</p>
+              <p className="text-xs text-muted-foreground">
+                Name, admission date, date of birth, gender, phone, email, and address
+              </p>
+            </div>
+            <span className="text-xs font-medium text-muted-foreground">Required</span>
+          </div>
+          {INTAKE_SECTION_OPTIONS.map((section) => (
+            <div key={section.id} className="flex items-center justify-between gap-4">
+              <Label htmlFor={`intake-section-${section.id}`}>{section.label}</Label>
+              <Toggle
+                id={`intake-section-${section.id}`}
+                checked={intakeSections[section.id]}
+                onCheckedChange={(checked) =>
+                  setIntakeSections((prev) => ({
+                    ...prev,
+                    [section.id as IntakeSectionId]: checked,
+                  }))
+                }
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="space-y-3 rounded-md border p-3">
+          <div>
+            <Label>Standard Signature Forms</Label>
+            <p className="text-sm text-muted-foreground">
+              Generic forms included in the application packet. Turn any off and
+              upload workspace-specific forms in the document vault instead.
+            </p>
+          </div>
+          {INTAKE_STANDARD_FORM_OPTIONS.map((form) => (
+            <div key={form.id} className="flex items-center justify-between gap-4">
+              <Label htmlFor={`intake-form-${form.id}`}>{form.label}</Label>
+              <Toggle
+                id={`intake-form-${form.id}`}
+                checked={intakeStandardForms[form.id]}
+                onCheckedChange={(checked) =>
+                  setIntakeStandardForms((prev) => ({
+                    ...prev,
+                    [form.id as IntakeStandardFormId]: checked,
+                  }))
+                }
+              />
+            </div>
+          ))}
+        </div>
+
         <div className="space-y-3">
           <Label>Intake Checklist</Label>
           <p className="text-sm text-muted-foreground">
@@ -632,7 +706,7 @@ export function OnboardingSection({
         </div>
 
         <div className="flex items-center gap-3">
-          <Button onClick={() => handleSave(["intake_mode", "intake_steps", "rules_text", "require_rule_checkoff", "director_name"])} disabled={pending}>
+          <Button onClick={() => handleSave(["intake_mode", "intake_steps", "intake_sections", "intake_standard_forms", "rules_text", "require_rule_checkoff", "director_name"])} disabled={pending}>
             {pending ? "Saving..." : "Save Changes"}
           </Button>
         </div>
