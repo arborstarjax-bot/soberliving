@@ -417,7 +417,6 @@ export async function signOffResendApplication(
     for (const k of witnessKeys) {
       existingSignatures[k] = signoffData.signature;
       existingFormData[`${k}_date`] = signoffData.date;
-      existingFormData[`${k}_printed_name`] = signoffData.printedName;
     }
     existingSignatures.release_of_information_witness = signoffData.signature;
     existingFormData.roi_witness_printed_name = signoffData.printedName;
@@ -433,8 +432,7 @@ export async function signOffResendApplication(
       .eq("id", intakeForm.id);
   }
 
-  // Replace the intake packet PDF in storage with the signed version.
-  // Use a fresh object path so cached pre-signoff PDFs cannot be served.
+  // Replace the intake packet PDF in storage with the signed version
   const { data: existingDoc } = await adminClient
     .from("documents")
     .select("id, storage_path")
@@ -445,7 +443,9 @@ export async function signOffResendApplication(
     .maybeSingle();
 
   const pdfBuffer = Buffer.from(signoffData.pdfBase64, "base64");
-  const fileName = `${userId}/intake-packet-${Date.now()}.pdf`;
+  const fileName =
+    existingDoc?.storage_path ??
+    `${userId}/intake-packet-${Date.now()}.pdf`;
 
   const { error: uploadErr } = await adminClient.storage
     .from("documents")
@@ -462,7 +462,6 @@ export async function signOffResendApplication(
     await adminClient
       .from("documents")
       .update({
-        storage_path: fileName,
         file_size: pdfBuffer.length,
         updated_at: new Date().toISOString(),
       })
@@ -475,13 +474,6 @@ export async function signOffResendApplication(
       storage_path: fileName,
       file_size: pdfBuffer.length,
     });
-  }
-
-  if (existingDoc?.storage_path && existingDoc.storage_path !== fileName) {
-    await adminClient.storage
-      .from("documents")
-      .remove([existingDoc.storage_path])
-      .catch(() => {});
   }
 
   await adminClient

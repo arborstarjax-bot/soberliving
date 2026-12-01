@@ -7,6 +7,8 @@ import { getDocumentUrl } from "@/app/(intake)/actions";
 import { SignaturePad } from "@/components/signature-pad";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 
 interface AckDoc {
   id: string;
@@ -129,6 +131,12 @@ export function ChecklistView({
       >
         {pending ? "Saving…" : "Complete Intake"}
       </Button>
+      <a
+        href="/rules"
+        className={cn(buttonVariants({ variant: "ghost" }), "w-full")}
+      >
+        Skip
+      </a>
     </div>
   );
 }

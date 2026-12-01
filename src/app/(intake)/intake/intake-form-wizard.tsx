@@ -19,17 +19,13 @@ import {
   getRoiIntroText,
   type PolicyPageContent,
 } from "./policy-text";
-import type {
-  IntakeSectionsConfig,
-  IntakeStandardFormsConfig,
-} from "@/lib/intake-config";
+
+const TOTAL_PAGES = 8;
 
 interface IntakeFormWizardProps {
   userName: string;
   userEmail: string;
   facilityName: string;
-  intakeSections: IntakeSectionsConfig;
-  intakeStandardForms: IntakeStandardFormsConfig;
   initialData: Record<string, string> | null;
   initialSignatures: Record<string, string> | null;
 }
@@ -46,8 +42,6 @@ export function IntakeFormWizard({
   userName,
   userEmail,
   facilityName,
-  intakeSections,
-  intakeStandardForms,
   initialData,
   initialSignatures,
 }: IntakeFormWizardProps) {
@@ -64,13 +58,7 @@ export function IntakeFormWizard({
   const [isSaving, startSaving] = useTransition();
   const [isSubmitting, startSubmitting] = useTransition();
 
-  const policies = getAllPolicies(facilityName).filter(
-    (policy) => intakeStandardForms[policy.id]
-  );
-  const showRoi = intakeStandardForms.release_of_information;
-  const showDocumentReceipt = intakeStandardForms.document_receipt;
-  const totalPages =
-    2 + policies.length + (showRoi ? 1 : 0) + (showDocumentReceipt ? 1 : 0);
+  const policies = getAllPolicies(facilityName);
 
   const updateField = useCallback((name: string, value: string) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -93,7 +81,7 @@ export function IntakeFormWizard({
     startSaving(async () => {
       await saveIntakeProgress(formData, signatures);
     });
-    setPage((p) => Math.min(p + 1, totalPages));
+    setPage((p) => Math.min(p + 1, TOTAL_PAGES));
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -108,8 +96,8 @@ export function IntakeFormWizard({
     const requiredSigs = [
       "resident_application",
       ...policies.map((p) => p.signatureKey),
-      ...(showRoi ? ["release_of_information"] : []),
-      ...(showDocumentReceipt ? ["document_receipt"] : []),
+      "release_of_information",
+      "document_receipt",
     ];
     const missing = requiredSigs.filter((k) => !signatures[k]);
     if (missing.length > 0) {
@@ -121,13 +109,7 @@ export function IntakeFormWizard({
 
     startSubmitting(async () => {
       try {
-        const pdfBase64 = await generateIntakePdf(
-          formData,
-          signatures,
-          null,
-          facilityName,
-          { sections: intakeSections, standardForms: intakeStandardForms }
-        );
+        const pdfBase64 = await generateIntakePdf(formData, signatures, null, facilityName);
         const result = await submitIntakeForm(formData, signatures, pdfBase64);
         if (result?.error) {
           setError(result.error);
@@ -144,58 +126,7 @@ export function IntakeFormWizard({
     });
   }
 
-  const pageContent = [
-    <Page1PersonalInfo
-      key="personal"
-      facilityName={facilityName}
-      sections={intakeSections}
-      data={formData}
-      onChange={updateField}
-    />,
-    <Page2BackgroundAndSign
-      key="background"
-      showBackground={intakeSections.background_check}
-      data={formData}
-      onChange={updateField}
-      signatures={signatures}
-      onSignatureChange={updateSignature}
-    />,
-    ...policies.map((policy) => (
-      <PolicyPage
-        key={policy.id}
-        content={policy}
-        data={formData}
-        onChange={updateField}
-        signatures={signatures}
-        onSignatureChange={updateSignature}
-      />
-    )),
-    ...(showRoi
-      ? [
-          <PageROI
-            key="roi"
-            facilityName={facilityName}
-            data={formData}
-            onChange={updateField}
-            signatures={signatures}
-            onSignatureChange={updateSignature}
-          />,
-        ]
-      : []),
-    ...(showDocumentReceipt
-      ? [
-          <PageDocumentReceipt
-            key="document-receipt"
-            facilityName={facilityName}
-            data={formData}
-            onChange={updateField}
-            signatures={signatures}
-            onSignatureChange={updateSignature}
-          />,
-        ]
-      : []),
-  ];
-  const isLastPage = page === totalPages;
+  const isLastPage = page === TOTAL_PAGES;
 
   if (submitted) {
     return <IntakeDocumentsStep continueHref="/checklist" />;
@@ -232,17 +163,24 @@ export function IntakeFormWizard({
       <div>
         <h1 className="text-2xl font-bold">{facilityName} Resident Application</h1>
         <p className="text-muted-foreground">
-          Page {page} of {totalPages}
+          Page {page} of {TOTAL_PAGES}
         </p>
         <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden">
           <div
             className="h-full bg-primary transition-all duration-300"
-            style={{ width: `${(page / totalPages) * 100}%` }}
+            style={{ width: `${(page / TOTAL_PAGES) * 100}%` }}
           />
         </div>
       </div>
 
-      {pageContent[page - 1]}
+      {page === 1 && <Page1PersonalInfo facilityName={facilityName} data={formData} onChange={updateField} />}
+      {page === 2 && <Page2BackgroundAndSign data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
+      {page === 3 && <PolicyPage content={policies[0]} data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
+      {page === 4 && <PolicyPage content={policies[1]} data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
+      {page === 5 && <PolicyPage content={policies[2]} data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
+      {page === 6 && <PolicyPage content={policies[3]} data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
+      {page === 7 && <PageROI facilityName={facilityName} data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
+      {page === 8 && <PageDocumentReceipt facilityName={facilityName} data={formData} onChange={updateField} signatures={signatures} onSignatureChange={updateSignature} />}
 
       {error && (
         <p className="text-sm text-destructive bg-destructive/10 rounded-md p-3">
@@ -469,15 +407,7 @@ interface PageProps {
 
 // ─── Page 1: Personal Info, Vehicle, Employment, Contacts ─────
 
-function Page1PersonalInfo({
-  facilityName,
-  sections,
-  data,
-  onChange,
-}: PageProps & {
-  facilityName: string;
-  sections: IntakeSectionsConfig;
-}) {
+function Page1PersonalInfo({ facilityName, data, onChange }: PageProps & { facilityName: string }) {
   return (
     <Card>
       <CardHeader>
@@ -519,7 +449,6 @@ function Page1PersonalInfo({
           <Field label="Zip" name="zip" data={data} onChange={onChange} />
         </div>
 
-        {sections.vehicle && (
         <div className="border-t pt-4 space-y-4">
           <h3 className="font-semibold text-sm">Vehicle</h3>
           <YesNoField label="Do you own a vehicle?" name="owns_vehicle" data={data} onChange={onChange} />
@@ -538,9 +467,7 @@ function Page1PersonalInfo({
             </>
           )}
         </div>
-        )}
 
-        {sections.employment && (
         <div className="border-t pt-4 space-y-4">
           <h3 className="font-semibold text-sm">Employment</h3>
           <YesNoField label="Currently employed?" name="currently_working" data={data} onChange={onChange} />
@@ -551,10 +478,7 @@ function Page1PersonalInfo({
             </>
           )}
         </div>
-        )}
 
-        {sections.emergency_contacts && (
-        <>
         <div className="border-t pt-4 space-y-4">
           <h3 className="font-semibold text-sm">Emergency Contact 1</h3>
           <Field label="Name" name="emergency_contact_1_name" data={data} onChange={onChange} required />
@@ -572,10 +496,7 @@ function Page1PersonalInfo({
             <Field label="Phone" name="emergency_contact_2_phone" data={data} onChange={onChange} type="tel" />
           </div>
         </div>
-        </>
-        )}
 
-        {sections.recovery_info && (
         <div className="border-t pt-4 space-y-4">
           <h3 className="font-semibold text-sm">Recovery Information</h3>
           <Field label="How did you hear about us?" name="referral_source" data={data} onChange={onChange} />
@@ -587,7 +508,6 @@ function Page1PersonalInfo({
             onChange={onChange}
           />
         </div>
-        )}
       </CardContent>
     </Card>
   );
@@ -596,23 +516,20 @@ function Page1PersonalInfo({
 // ─── Page 2: Criminal Background & Application Signature ──────
 
 function Page2BackgroundAndSign({
-  showBackground,
   data,
   onChange,
   signatures,
   onSignatureChange,
 }: PageProps & {
-  showBackground: boolean;
   signatures: Record<string, string>;
   onSignatureChange: (key: string, dataUrl: string | null) => void;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{showBackground ? "Background & Signatures" : "Application Signature"}</CardTitle>
+        <CardTitle>Background &amp; Signatures</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-        {showBackground && (
         <div className="space-y-4">
           <h3 className="font-semibold text-sm">Background Check</h3>
           <YesNoField
@@ -634,7 +551,6 @@ function Page2BackgroundAndSign({
             <TextAreaField label="Please explain" name="sex_offender_explanation" data={data} onChange={onChange} />
           )}
         </div>
-        )}
 
         <div className="border-t pt-4 space-y-4">
           <TextAreaField

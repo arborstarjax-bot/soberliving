@@ -9,10 +9,6 @@ import { requireRole } from "@/lib/auth";
 import { getAppOrigin } from "@/lib/app-url";
 import { isValidTimezone } from "@/lib/timezone";
 import type { PaymentFrequencyOption, PaymentMethod } from "@/lib/types";
-import type {
-  IntakeSectionsConfig,
-  IntakeStandardFormsConfig,
-} from "@/lib/intake-config";
 
 // --- Workspace General ---
 
@@ -55,8 +51,6 @@ export async function updateWorkspaceSettings(
     resident_modules?: string[];
     intake_mode?: "auto" | "requires_signoff";
     intake_steps?: { id: string; label: string; required?: boolean }[];
-    intake_sections?: IntakeSectionsConfig;
-    intake_standard_forms?: IntakeStandardFormsConfig;
     rules_text?: string | null;
     rules_document_id?: string | null;
     require_rule_checkoff?: boolean;
@@ -147,12 +141,6 @@ export async function updateWorkspaceSettings(
         : {}),
       ...(settings.intake_steps !== undefined
         ? { intake_steps: settings.intake_steps }
-        : {}),
-      ...(settings.intake_sections !== undefined
-        ? { intake_sections: settings.intake_sections }
-        : {}),
-      ...(settings.intake_standard_forms !== undefined
-        ? { intake_standard_forms: settings.intake_standard_forms }
         : {}),
       ...(settings.rules_text !== undefined
         ? { rules_text: settings.rules_text }

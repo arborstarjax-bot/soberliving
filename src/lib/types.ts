@@ -2,11 +2,6 @@
 // Core application types for the HouseFlow Management App
 // ============================================================
 
-import type {
-  IntakeSectionsConfig,
-  IntakeStandardFormsConfig,
-} from "@/lib/intake-config";
-
 // --- Enums ---
 
 export type UserRole = "admin" | "manager" | "resident";
@@ -71,8 +66,6 @@ export interface WorkspaceSettings {
   resident_modules: string[] | null;
   intake_mode: "auto" | "requires_signoff";
   intake_steps: { id: string; label: string; required?: boolean }[];
-  intake_sections?: IntakeSectionsConfig;
-  intake_standard_forms?: IntakeStandardFormsConfig;
   rules_text: string | null;
   rules_document_id: string | null;
   require_rule_checkoff: boolean;

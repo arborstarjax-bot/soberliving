@@ -5,10 +5,6 @@ import { getDaysSober } from "@/lib/milestones";
 import { getHouseToday } from "@/lib/timezone";
 import { getCheckInBatches } from "../check-ins/actions";
 import { ResidentsTabs } from "./residents-tabs";
-import {
-  normalizeIntakeSections,
-  normalizeIntakeStandardForms,
-} from "@/lib/intake-config";
 import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
 
 /**
@@ -490,10 +486,6 @@ export async function ResidentsTabsSection({
   const requireApplication = wsSettings?.require_application !== false;
   const ws = user.workspace_id ? await getWorkspace(user.workspace_id) : null;
   const facilityName = ws?.name ?? "Sober Living";
-  const intakeSections = normalizeIntakeSections(wsSettings?.intake_sections);
-  const intakeStandardForms = normalizeIntakeStandardForms(
-    wsSettings?.intake_standard_forms
-  );
 
   return (
     <ResidentsTabs
@@ -511,8 +503,6 @@ export async function ResidentsTabsSection({
       requireCommitment={requireCommitment}
       requireApplication={requireApplication}
       facilityName={facilityName}
-      intakeSections={intakeSections}
-      intakeStandardForms={intakeStandardForms}
       resentApplications={resentApplications}
     />
   );

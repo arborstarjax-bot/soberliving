@@ -9,7 +9,6 @@ export interface PolicySection {
 }
 
 export interface PolicyPageContent {
-  id: "house_rules" | "good_neighbor" | "confidentiality" | "discharge";
   title: string;
   sections: PolicySection[];
   signatureKey: string;
@@ -19,7 +18,6 @@ export interface PolicyPageContent {
 
 export function getHouseRulesPolicy(facilityName: string): PolicyPageContent {
   return {
-    id: "house_rules",
     title: "House Rules & Expectations",
     signatureKey: "house_rules_policy",
     witnessKey: "house_rules_policy_witness",
@@ -43,7 +41,6 @@ export function getHouseRulesPolicy(facilityName: string): PolicyPageContent {
 
 export function getGoodNeighborPolicy(facilityName: string): PolicyPageContent {
   return {
-    id: "good_neighbor",
     title: "Good Neighbor Policy",
     signatureKey: "good_neighbor_policy",
     witnessKey: "good_neighbor_policy_witness",
@@ -63,7 +60,6 @@ export function getGoodNeighborPolicy(facilityName: string): PolicyPageContent {
 
 export function getConfidentialityPolicy(facilityName: string): PolicyPageContent {
   return {
-    id: "confidentiality",
     title: "Confidentiality Policy",
     signatureKey: "confidentiality_policy",
     witnessKey: "confidentiality_policy_witness",
@@ -87,7 +83,6 @@ export function getConfidentialityPolicy(facilityName: string): PolicyPageConten
 
 export function getDischargePolicy(facilityName: string): PolicyPageContent {
   return {
-    id: "discharge",
     title: "Discharge Policy",
     signatureKey: "discharge_policy",
     witnessKey: "discharge_policy_witness",

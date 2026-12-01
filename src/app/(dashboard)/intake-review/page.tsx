@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { MarkCompleteButton } from "./mark-complete-button";
@@ -12,10 +12,6 @@ import { EditPendingCommitmentDialog } from "./edit-pending-commitment-dialog";
 import { ResendCommitmentButton } from "./resend-commitment-button";
 import { formatDateOnly, getHouseToday } from "@/lib/timezone";
 import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
-import {
-  normalizeIntakeSections,
-  normalizeIntakeStandardForms,
-} from "@/lib/intake-config";
 
 type Tab = "pending" | "approved" | "denied";
 
@@ -127,10 +123,6 @@ export default async function IntakeReviewPage({
     ? await getWorkspace(currentUser.workspace_id)
     : null;
   const facilityName = ws?.name ?? "Sober Living";
-  const intakeSections = normalizeIntakeSections(wsSettings?.intake_sections);
-  const intakeStandardForms = normalizeIntakeStandardForms(
-    wsSettings?.intake_standard_forms
-  );
 
   const intakeUsers = intakeUsersRaw ?? [];
   const commitments = commitmentsRaw ?? [];
@@ -295,8 +287,6 @@ export default async function IntakeReviewPage({
                   staffSignedOffAt={staffSignedOffAt}
                   requireCommitment={requireCommitment}
                   facilityName={facilityName}
-                  intakeSections={intakeSections}
-                  intakeStandardForms={intakeStandardForms}
                 />
                 <div className="mt-4">
                   <IntakeChecklistPanel

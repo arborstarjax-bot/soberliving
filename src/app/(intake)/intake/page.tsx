@@ -3,10 +3,6 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
 import { IntakeFormWizard } from "./intake-form-wizard";
-import {
-  normalizeIntakeSections,
-  normalizeIntakeStandardForms,
-} from "@/lib/intake-config";
 
 export default async function IntakePage() {
   const user = await requireAuth();
@@ -15,16 +11,12 @@ export default async function IntakePage() {
     redirect("/dashboard");
   }
 
-  const wsSettings = user.workspace_id
-    ? await getWorkspaceSettings(user.workspace_id)
-    : null;
-  if (wsSettings && !wsSettings.require_application) {
-    redirect("/quick-signup");
+  if (user.workspace_id) {
+    const wsSettings = await getWorkspaceSettings(user.workspace_id);
+    if (wsSettings && !wsSettings.require_application) {
+      redirect("/quick-signup");
+    }
   }
-  const intakeSections = normalizeIntakeSections(wsSettings?.intake_sections);
-  const intakeStandardForms = normalizeIntakeStandardForms(
-    wsSettings?.intake_standard_forms
-  );
 
   // Resolve workspace name for the application form branding
   let facilityName = "Sober Living";
@@ -46,8 +38,6 @@ export default async function IntakePage() {
       userName={user.full_name}
       userEmail={user.email}
       facilityName={facilityName}
-      intakeSections={intakeSections}
-      intakeStandardForms={intakeStandardForms}
       initialData={draft?.form_data as Record<string, string> | null}
       initialSignatures={draft?.signatures as Record<string, string> | null}
     />
