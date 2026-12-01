@@ -13,8 +13,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import type { IntakeSectionsConfig } from "@/lib/intake-config";
 
-export function QuickSignupForm() {
+export function QuickSignupForm({
+  sections,
+}: {
+  sections: IntakeSectionsConfig;
+}) {
   const [state, action, pending] = useActionState(submitQuickSignup, undefined);
 
   const today = new Date().toISOString().split("T")[0];
@@ -60,6 +65,7 @@ export function QuickSignupForm() {
           </div>
 
           {/* Sobriety Date */}
+          {sections.recovery_info && (
           <div className="space-y-2">
             <Label htmlFor="sobriety_date">Sobriety Date</Label>
             <Input id="sobriety_date" name="sobriety_date" type="date" />
@@ -67,8 +73,10 @@ export function QuickSignupForm() {
               Optional — leave blank if not applicable.
             </p>
           </div>
+          )}
 
           {/* Emergency Contact */}
+          {sections.emergency_contacts && (
           <div className="space-y-3">
             <h3 className="text-sm font-semibold">Emergency Contact</h3>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -95,6 +103,7 @@ export function QuickSignupForm() {
               />
             </div>
           </div>
+          )}
 
           {/* Move-in Date */}
           <div className="space-y-2">

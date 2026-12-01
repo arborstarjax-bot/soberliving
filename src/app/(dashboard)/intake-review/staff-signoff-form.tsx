@@ -9,6 +9,10 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { submitStaffSignoff } from "./actions";
 import { generateIntakePdf } from "@/app/(intake)/intake/generate-pdf";
 import { getHouseToday } from "@/lib/timezone";
+import type {
+  IntakeSectionsConfig,
+  IntakeStandardFormsConfig,
+} from "@/lib/intake-config";
 
 interface Props {
   userId: string;
@@ -18,6 +22,8 @@ interface Props {
   formData: Record<string, unknown>;
   /** Existing resident-side signatures (ignored — we only read for regen). */
   signatures: Record<string, string>;
+  intakeSections: IntakeSectionsConfig;
+  intakeStandardForms: IntakeStandardFormsConfig;
   onSigned: () => void;
 }
 
@@ -37,6 +43,8 @@ export function StaffSignoffForm({
   facilityName,
   formData,
   signatures,
+  intakeSections,
+  intakeStandardForms,
   onSigned,
 }: Props) {
   const [signature, setSignature] = useState<string | null>(null);
@@ -66,7 +74,8 @@ export function StaffSignoffForm({
           stringFormData,
           signatures,
           { signature, printedName: printedName.trim(), date },
-          facilityName
+          facilityName,
+          { sections: intakeSections, standardForms: intakeStandardForms }
         );
 
         const res = await submitStaffSignoff({

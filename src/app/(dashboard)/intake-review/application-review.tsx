@@ -7,6 +7,10 @@ import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, FileText, Lock } from
 import { IntakeReviewForm } from "./intake-review-form";
 import { DenyButton } from "./deny-button";
 import { StaffSignoffForm } from "./staff-signoff-form";
+import type {
+  IntakeSectionsConfig,
+  IntakeStandardFormsConfig,
+} from "@/lib/intake-config";
 
 interface House {
   id: string;
@@ -28,6 +32,8 @@ interface Props {
   staffSignedOffAt: string | null;
   requireCommitment: boolean;
   facilityName: string;
+  intakeSections: IntakeSectionsConfig;
+  intakeStandardForms: IntakeStandardFormsConfig;
 }
 
 /**
@@ -59,6 +65,8 @@ export function ApplicationReview({
   staffSignedOffAt,
   requireCommitment,
   facilityName,
+  intakeSections,
+  intakeStandardForms,
 }: Props) {
   const [step, setStep] = useState<"review" | "signoff" | "assign">("review");
   const [signedOffLocal, setSignedOffLocal] = useState<boolean>(
@@ -154,6 +162,7 @@ export function ApplicationReview({
               phone={phone}
               submittedAt={submittedAt}
               fd={fd}
+              intakeSections={intakeSections}
             />
           )}
         </div>
@@ -179,6 +188,8 @@ export function ApplicationReview({
             facilityName={facilityName}
             formData={fd}
             signatures={signatures}
+            intakeSections={intakeSections}
+            intakeStandardForms={intakeStandardForms}
             onSigned={() => {
               setSignedOffLocal(true);
               setStep("assign");
@@ -300,18 +311,21 @@ function ReviewPacket({
   phone,
   submittedAt,
   fd,
+  intakeSections,
 }: {
   userName: string;
   email: string | null;
   phone: string | null;
   submittedAt: string | null;
   fd: Record<string, unknown>;
+  intakeSections: IntakeSectionsConfig;
 }) {
   const s = (k: string) => (fd[k] as string | undefined)?.toString().trim() || null;
   const ynToLabel = (v: string | null) => {
     if (!v) return null;
-    if (v === "yes") return "Yes";
-    if (v === "no") return "No";
+    const normalized = v.toLowerCase();
+    if (normalized === "yes") return "Yes";
+    if (normalized === "no") return "No";
     return v;
   };
 
@@ -350,40 +364,47 @@ function ReviewPacket({
         </Grid>
       </Section>
 
+      {intakeSections.vehicle && (
       <Section title="Vehicle">
         <Grid>
           <Row label="Owns Vehicle" value={ynToLabel(s("owns_vehicle"))} />
-          {s("owns_vehicle") === "yes" && (
+          {s("owns_vehicle")?.toLowerCase() === "yes" && (
             <>
-              <Row label="Year / Make / Model / Color" value={s("vehicle_info")} />
-              <Row label="License Plate / State" value={s("license_plate")} />
-              <Row label="Insurance" value={s("insurance_info")} />
+              <Row label="Year" value={s("vehicle_year")} />
+              <Row label="Make" value={s("vehicle_make")} />
+              <Row label="Model" value={s("vehicle_model")} />
+              <Row label="Color" value={s("vehicle_color")} />
+              <Row label="License Plate" value={s("license_plate_number")} />
+              <Row label="Plate State" value={s("license_plate_state")} />
             </>
           )}
         </Grid>
       </Section>
+      )}
 
+      {intakeSections.recovery_info && (
       <Section title="Referral & Recovery">
         <Grid cols={1}>
           <Row label="Referral Source" value={s("referral_source")} />
         </Grid>
         <Grid>
-          <Row
-            label="Struggles with Substances"
-            value={ynToLabel(s("struggles_with_substances"))}
-          />
+          <Row label="Sobriety Date" value={s("sobriety_date")} />
           <Row label="In a Recovery Program" value={ynToLabel(s("in_recovery_program"))} />
-          <Row label="Attending IOP" value={ynToLabel(s("attending_iop"))} />
-          <Row label="IOP Program Name" value={s("iop_program_name")} />
-        </Grid>
-        <Grid cols={1}>
-          <Row label="Medications" value={s("medications")} multiline />
-          <Row label="Medical History / Issues" value={s("medical_history")} multiline />
-          <Row label="Mental Illness Diagnosis" value={s("mental_illness")} multiline />
-          <Row label="Physical Health Issues" value={s("physical_health")} multiline />
         </Grid>
       </Section>
+      )}
 
+      {intakeSections.employment && (
+      <Section title="Employment">
+        <Grid>
+          <Row label="Currently Employed" value={ynToLabel(s("currently_working"))} />
+          <Row label="Employer" value={s("employer_name")} />
+          <Row label="Employer Phone" value={s("employer_phone")} />
+        </Grid>
+      </Section>
+      )}
+
+      {intakeSections.emergency_contacts && (
       <Section title="Emergency Contact 1 (required)">
         <Grid>
           <Row label="Name" value={s("emergency_contact_1_name")} />
@@ -391,8 +412,10 @@ function ReviewPacket({
           <Row label="Phone" value={s("emergency_contact_1_phone")} />
         </Grid>
       </Section>
+      )}
 
-      {(s("emergency_contact_2_name") ||
+      {intakeSections.emergency_contacts &&
+        (s("emergency_contact_2_name") ||
         s("emergency_contact_2_phone")) && (
         <Section title="Emergency Contact 2">
           <Grid>
@@ -413,6 +436,8 @@ function ReviewPacket({
         </Section>
       )}
 
+      {intakeSections.recovery_info &&
+        (s("facility_name") || s("drug_of_choice") || s("recent_drugs")) && (
       <Section title="Facility & Sobriety">
         <Grid>
           <Row label="Facility Name" value={s("facility_name")} />
@@ -444,7 +469,9 @@ function ReviewPacket({
           </Grid>
         )}
       </Section>
+      )}
 
+      {intakeSections.background_check && (
       <Section title="Background">
         <Grid>
           <Row label="Convicted Felon" value={ynToLabel(s("convicted_felon"))} />
@@ -473,14 +500,19 @@ function ReviewPacket({
           </Grid>
         )}
       </Section>
+      )}
 
-      {(s("roi_contact_name") || s("roi_contact_phone")) && (
-        <Section title="Release of Information Contact">
-          <Grid>
-            <Row label="Contact Name" value={s("roi_contact_name")} />
-            <Row label="Relationship" value={s("roi_contact_relationship")} />
-            <Row label="Phone" value={s("roi_contact_phone")} />
-          </Grid>
+      {(s("roi_contact_1_name") || s("roi_contact_1_phone")) && (
+        <Section title="Release of Information Contacts">
+          {[1, 2, 3, 4].map((idx) =>
+            s(`roi_contact_${idx}_name`) || s(`roi_contact_${idx}_phone`) ? (
+              <Grid key={idx}>
+                <Row label={`Contact ${idx} Name`} value={s(`roi_contact_${idx}_name`)} />
+                <Row label="Relationship" value={s(`roi_contact_${idx}_relationship`)} />
+                <Row label="Phone" value={s(`roi_contact_${idx}_phone`)} />
+              </Grid>
+            ) : null
+          )}
         </Section>
       )}
 
