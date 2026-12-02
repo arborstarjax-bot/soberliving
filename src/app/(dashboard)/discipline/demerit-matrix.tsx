@@ -150,7 +150,63 @@ export function DemeritMatrix({ houses, residents, demerits, userRole }: Props) 
               <CardTitle className="text-base">{house.name}</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
+              {/* Mobile layout: one row per resident with wrapping,
+                  finger-sized demerit chips instead of the 10-column
+                  grid that compresses to illegible dots on phones.
+                  Same data and click behavior as the desktop grid. */}
+              <div className="space-y-3 lg:hidden">
+                {houseResidents.map((resident) => {
+                  const resDemerits = getResidentDemerits(resident.id);
+                  const filledCount = resDemerits.length;
+                  return (
+                    <div key={resident.id} className="space-y-1.5">
+                      <div className="text-sm font-medium">
+                        {resident.full_name}
+                        {filledCount > 0 && (
+                          <span className="ml-1.5 text-xs text-muted-foreground">
+                            ({filledCount})
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {Array.from({ length: Math.max(filledCount, 0) }, (_, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            className={`
+                              h-9 w-9 rounded border-2 text-xs font-bold flex items-center justify-center transition-all
+                              ${filledCount >= 8
+                                ? "bg-red-500 border-red-600 text-white"
+                                : filledCount >= 5
+                                  ? "bg-orange-400 border-orange-500 text-white"
+                                  : "bg-yellow-400 border-yellow-500 text-yellow-900"}
+                            `}
+                            onClick={() => handleBoxClick(resident, i)}
+                          >
+                            {i + 1}
+                          </button>
+                        ))}
+                        {isStaff && filledCount < MAX_BOXES && (
+                          <button
+                            type="button"
+                            className="h-9 w-9 rounded border-2 border-dashed border-muted-foreground/30 text-muted-foreground/50 flex items-center justify-center hover:border-primary/40 hover:bg-primary/5"
+                            title="Add demerit"
+                            onClick={() => handleBoxClick(resident, filledCount)}
+                          >
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        )}
+                        {filledCount === 0 && !isStaff && (
+                          <span className="text-xs text-muted-foreground py-2">No active demerits</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop grid */}
+              <div className="space-y-2 hidden lg:block">
                 {/* Header row */}
                 <div className="grid gap-2" style={{ gridTemplateColumns: "180px repeat(10, 1fr)" }}>
                   <div className="text-xs font-medium text-muted-foreground">Resident</div>

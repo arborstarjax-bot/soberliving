@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { ScrollableTabs } from "@/components/ui/scrollable-tabs";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +67,7 @@ export function SettingsShell({
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
       {/* Mobile: horizontal pill row */}
-      <nav className="flex gap-1 overflow-x-auto rounded-lg border border-border/50 bg-muted/30 p-1 lg:hidden">
+      <ScrollableTabs className="flex gap-1 overflow-x-auto rounded-lg border border-border/50 bg-muted/30 p-1 lg:hidden">
         {sections.map((s) => (
           <button
             key={s.id}
@@ -82,7 +83,7 @@ export function SettingsShell({
             {s.label}
           </button>
         ))}
-      </nav>
+      </ScrollableTabs>
 
       {/* Desktop: grouped sidebar */}
       <nav className="hidden w-52 shrink-0 lg:block">

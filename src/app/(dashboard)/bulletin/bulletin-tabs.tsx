@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ScrollableTabs } from "@/components/ui/scrollable-tabs";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/lib/types";
@@ -16,7 +17,7 @@ export function BulletinTabs({ userRole }: { userRole: UserRole }) {
   const isStaff = userRole === "admin" || userRole === "manager";
 
   return (
-    <div className="flex gap-1 overflow-x-auto no-scrollbar rounded-xl border bg-muted/30 p-1 w-fit max-w-full">
+    <ScrollableTabs className="flex gap-1 overflow-x-auto no-scrollbar rounded-xl border bg-muted/30 p-1 w-fit max-w-full">
       <TabLink href="/bulletin" active={isPosts}>
         Bulletin Board
       </TabLink>
@@ -36,7 +37,7 @@ export function BulletinTabs({ userRole }: { userRole: UserRole }) {
           Reports
         </TabLink>
       )}
-    </div>
+    </ScrollableTabs>
   );
 }
 

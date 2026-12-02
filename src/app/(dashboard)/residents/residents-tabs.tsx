@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ScrollableTabs } from "@/components/ui/scrollable-tabs";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -448,7 +449,7 @@ export function ResidentsTabs({
     <div className="space-y-4">
       {/* Top-level section tabs: Residents | Intake | Applications | Archive */}
       {isStaff && (
-        <div className="flex gap-1 overflow-x-auto no-scrollbar rounded-xl border bg-muted/30 p-1 w-fit max-w-full">
+        <ScrollableTabs className="flex gap-1  rounded-xl border bg-muted/30 p-1 w-fit max-w-full">
           <button
             onClick={() => setTopTab("residents")}
             className={`px-4 py-1.5 text-sm font-medium rounded-lg whitespace-nowrap transition-colors ${
@@ -516,7 +517,7 @@ export function ResidentsTabs({
               </Badge>
             )}
           </button>
-        </div>
+        </ScrollableTabs>
       )}
 
       {/* Residents view */}
@@ -628,7 +629,7 @@ export function ResidentsTabs({
               setIntakeSubTab(v as "pending" | "denied")
             }
           >
-            <TabsList className="flex h-auto w-full justify-start overflow-x-auto no-scrollbar [&>button]:flex-none [&>button]:whitespace-nowrap">
+            <ScrollableTabs><TabsList className="flex h-auto w-full justify-start  [&>button]:flex-none [&>button]:whitespace-nowrap">
               <TabsTrigger value="pending" className="gap-2">
                 Pending
                 <Badge variant="secondary">{pendingIntakeCount}</Badge>
@@ -637,7 +638,7 @@ export function ResidentsTabs({
                 Denied
                 <Badge variant="secondary">{intakeDenied.length}</Badge>
               </TabsTrigger>
-            </TabsList>
+            </TabsList></ScrollableTabs>
 
             <TabsContent value="pending" className="space-y-6 mt-4">
               {pendingIntakeCount === 0 && (

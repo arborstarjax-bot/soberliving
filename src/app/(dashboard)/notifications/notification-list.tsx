@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ScrollableTabs } from "@/components/ui/scrollable-tabs";
 import { useTransition } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -139,7 +140,7 @@ export function NotificationList({
 
       {/* URL-driven tab strip — same visual pattern as the Activity Log
           tabs so the app feels consistent across paginated list pages. */}
-      <div className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border/50 bg-muted/30 p-1 sm:flex-wrap">
+      <ScrollableTabs className="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border/50 bg-muted/30 p-1 sm:flex-wrap">
         {NOTIFICATION_CATEGORIES.map((cat) => {
           const isActive = cat === activeTab;
           return (
@@ -157,7 +158,7 @@ export function NotificationList({
             </Link>
           );
         })}
-      </div>
+      </ScrollableTabs>
 
       {notifications.length === 0 ? (
         <Card>
