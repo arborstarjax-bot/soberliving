@@ -27,8 +27,30 @@ export function ScrollableTabs({
 
     function measure() {
       if (!el) return;
-      setCanScrollLeft(el.scrollLeft > 4);
-      setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+      const nextLeft = el.scrollLeft > 4;
+      const nextRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      // If the focused scroll button is about to unmount at the end of
+      // the row, move focus into the strip instead of dropping it to
+      // <body> — keyboard users would otherwise lose their place.
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        active.dataset.scrollBtn &&
+        ((active.dataset.scrollBtn === "left" && !nextLeft) ||
+          (active.dataset.scrollBtn === "right" && !nextRight))
+      ) {
+        const sibling = el.parentElement?.querySelector<HTMLElement>(
+          `[data-scroll-btn="${active.dataset.scrollBtn === "left" ? "right" : "left"}"]`
+        );
+        const stillVisible =
+          sibling &&
+          ((sibling.dataset.scrollBtn === "left" && nextLeft) ||
+            (sibling.dataset.scrollBtn === "right" && nextRight));
+        if (stillVisible) sibling.focus();
+        else el.focus({ preventScroll: true });
+      }
+      setCanScrollLeft(nextLeft);
+      setCanScrollRight(nextRight);
     }
 
     measure();
@@ -45,6 +67,7 @@ export function ScrollableTabs({
     <div className="relative">
       <div
         ref={ref}
+        tabIndex={-1}
         className={cn("overflow-x-auto no-scrollbar", className)}
       >
         {children}
@@ -53,6 +76,7 @@ export function ScrollableTabs({
         <button
           type="button"
           aria-label="Scroll tabs left"
+          data-scroll-btn="left"
           onClick={() =>
             ref.current?.scrollBy({ left: -200, behavior: "smooth" })
           }
@@ -65,6 +89,7 @@ export function ScrollableTabs({
         <button
           type="button"
           aria-label="Scroll tabs right"
+          data-scroll-btn="right"
           onClick={() =>
             ref.current?.scrollBy({ left: 200, behavior: "smooth" })
           }
