@@ -58,6 +58,7 @@ export async function updateWorkspaceSettings(
     intake_sections?: IntakeSectionsConfig;
     intake_standard_forms?: IntakeStandardFormsConfig;
     rules_text?: string | null;
+    rules_slides?: unknown;
     rules_document_id?: string | null;
     require_rule_checkoff?: boolean;
     director_name?: string | null;
@@ -84,6 +85,19 @@ export async function updateWorkspaceSettings(
   }
   if (settings.timezone !== undefined && !isValidTimezone(settings.timezone)) {
     return err("Unknown timezone");
+  }
+  if (settings.rules_slides !== undefined && settings.rules_slides !== null) {
+    // Structural validation: a non-null deck that yields no valid slides
+    // would silently fall back to the generic default, which the admin
+    // did not intend.
+    const { normalizeRulesSlides } = await import(
+      "@/app/(rules)/rules/rules-content"
+    );
+    if (!normalizeRulesSlides(settings.rules_slides)) {
+      return err(
+        "Rules deck must be a JSON array of slides, each with at least a title"
+      );
+    }
   }
   if (settings.check_in_schedules !== undefined) {
     // Every house_id in a check-in schedule must belong to this
@@ -156,6 +170,9 @@ export async function updateWorkspaceSettings(
         : {}),
       ...(settings.rules_text !== undefined
         ? { rules_text: settings.rules_text }
+        : {}),
+      ...(settings.rules_slides !== undefined
+        ? { rules_slides: settings.rules_slides }
         : {}),
       ...(settings.director_name !== undefined
         ? { director_name: settings.director_name }

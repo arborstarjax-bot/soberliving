@@ -31,7 +31,11 @@ export async function submitRulesAcknowledgment(signatureDataUrl: string) {
       ])
     : [null, null];
   const houseName = workspace?.name ?? "the house";
-  const slides = buildRulesSlides(houseName, settings?.rules_text);
+  const slides = buildRulesSlides(
+    houseName,
+    settings?.rules_text,
+    settings?.rules_slides
+  );
 
   // Generate full PDF with all rules content + resident signature
   const pdfBuffer = await generateRulesAcknowledgmentPdf(
