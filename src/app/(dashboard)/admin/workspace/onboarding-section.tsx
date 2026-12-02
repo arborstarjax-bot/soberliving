@@ -17,6 +17,7 @@ import {
   type IntakeSectionId,
   type IntakeStandardFormId,
 } from "@/lib/intake-config";
+import { normalizeCommitmentTerms } from "@/lib/commitment-terms";
 import type { WorkspaceSettings } from "@/lib/types";
 
 function Toggle({
@@ -140,6 +141,9 @@ export function OnboardingSection({
     settings?.rules_slides ? JSON.stringify(settings.rules_slides, null, 2) : ""
   );
   const [directorName, setDirectorName] = useState(settings?.director_name ?? "");
+  const [commitmentTerms, setCommitmentTerms] = useState(() =>
+    normalizeCommitmentTerms(settings?.commitment_terms)
+  );
   const [requireRuleCheckoff, setRequireRuleCheckoff] = useState(
     settings?.require_rule_checkoff ?? false
   );
@@ -195,6 +199,7 @@ export function OnboardingSection({
       rules_slides: parseRulesSlidesJson(rulesSlidesJson).value,
       require_rule_checkoff: requireRuleCheckoff,
       director_name: directorName || null,
+      commitment_terms: commitmentTerms,
       timezone,
       check_in_schedules: schedules,
       resident_modules: residentModules,
@@ -769,6 +774,67 @@ export function OnboardingSection({
             disabled={pending}
           >
             {pending ? "Saving..." : "Save Director Name"}
+          </Button>
+        </div>
+
+        <div className="space-y-3 rounded-md border p-3">
+          <div>
+            <Label>Commitment Contract Terms</Label>
+            <p className="text-sm text-muted-foreground">
+              Variable terms printed in the commitment agreement residents
+              sign. Defaults are generic; edit to match your house
+              contract.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="commitment-duration">
+              Initial stay commitment (days)
+            </Label>
+            <input
+              id="commitment-duration"
+              type="number"
+              min={1}
+              max={5000}
+              value={commitmentTerms.duration_days}
+              onChange={(e) =>
+                setCommitmentTerms((prev) => ({
+                  ...prev,
+                  duration_days: Number(e.target.value) || prev.duration_days,
+                }))
+              }
+              className="flex w-32 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+            />
+          </div>
+          {(
+            [
+              ["termination_notice", "Termination notice"],
+              ["termination_timing", "Termination timing"],
+              ["termination_cleaning", "Move-out cleaning"],
+              ["early_move_out", "Early move-out clause"],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key} className="space-y-1">
+              <Label htmlFor={`commitment-${key}`}>{label}</Label>
+              <textarea
+                id={`commitment-${key}`}
+                value={commitmentTerms[key]}
+                onChange={(e) =>
+                  setCommitmentTerms((prev) => ({
+                    ...prev,
+                    [key]: e.target.value,
+                  }))
+                }
+                rows={2}
+                className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+              />
+            </div>
+          ))}
+          <Button
+            variant="outline"
+            onClick={() => handleSave(["commitment_terms"])}
+            disabled={pending}
+          >
+            {pending ? "Saving..." : "Save Contract Terms"}
           </Button>
         </div>
 

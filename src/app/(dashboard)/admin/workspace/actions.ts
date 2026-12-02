@@ -59,6 +59,7 @@ export async function updateWorkspaceSettings(
     intake_standard_forms?: IntakeStandardFormsConfig;
     rules_text?: string | null;
     rules_slides?: unknown;
+    commitment_terms?: Record<string, unknown> | null;
     rules_document_id?: string | null;
     require_rule_checkoff?: boolean;
     director_name?: string | null;
@@ -173,6 +174,9 @@ export async function updateWorkspaceSettings(
         : {}),
       ...(settings.rules_slides !== undefined
         ? { rules_slides: settings.rules_slides }
+        : {}),
+      ...(settings.commitment_terms !== undefined
+        ? { commitment_terms: settings.commitment_terms }
         : {}),
       ...(settings.director_name !== undefined
         ? { director_name: settings.director_name }

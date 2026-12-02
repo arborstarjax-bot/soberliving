@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { SignaturePad } from "@/components/signature-pad";
 import { signCommitment } from "./actions";
 import { formatDateOnly } from "@/lib/timezone";
+import {
+  durationPhrase,
+  type CommitmentTerms,
+} from "@/lib/commitment-terms";
 
 // Property addresses printed on the commitment contract come from
 // the workspace's houses (each gets an initial blank on page 1).
@@ -45,6 +49,9 @@ interface CommitmentSigningFormProps {
   rentAmount: number;
   adminFee: number;
   paymentFrequency: string;
+  // Workspace-configurable contract terms (duration, termination,
+  // move-out clauses) — normalized server-side before being passed in.
+  commitmentTerms: CommitmentTerms;
   rentDueDate: string;
   commitmentStartDate: string;
   commitmentTerm: string;
@@ -91,6 +98,7 @@ export function CommitmentSigningForm({
   rentAmount,
   adminFee,
   paymentFrequency,
+  commitmentTerms,
   commitmentStartDate,
   staffSignature,
   staffSignedAt,
@@ -99,6 +107,7 @@ export function CommitmentSigningForm({
 }: CommitmentSigningFormProps) {
   const isAmendment = Boolean(parentTerms);
   const isWeekly = paymentFrequency?.toLowerCase() === "weekly";
+  const durationPhraseText = durationPhrase(commitmentTerms.duration_days);
   const perCycle = isWeekly ? "/wk" : "/mo";
 
   // Page-2 rate clause needs the day-of-month (monthly) or weekday
@@ -313,7 +322,7 @@ export function CommitmentSigningForm({
         color: rgb(0, 0, 0),
       });
       // Trailing binding language continues on the next line.
-      const directorLine = `(Hereinafter referred to as "Resident") and ${directorName} (hereinafter referred to as "Executive Director") enter into this agreement as follows: Resident shall commit to a one hundred-eighty-one (181) days stay as indicated below: (Resident will initial below)`;
+      const directorLine = `(Hereinafter referred to as "Resident") and ${directorName} (hereinafter referred to as "Executive Director") enter into this agreement as follows: Resident shall commit to a ${durationPhraseText} days stay as indicated below: (Resident will initial below)`;
       // Fit as much of the director line beside the name blank as
       // will fit, then wrap the rest as a normal paragraph.
       const availWidth = maxWidth - nameLineWidth - 4;
@@ -337,8 +346,8 @@ export function CommitmentSigningForm({
       drawParagraph(words.join(" "), { spacingAfter: 14 });
     }
 
-    // 181-day stay initial line. Blank underline on the left, then
-    // "one hundred-eighty-one (181) day stay" to its right.
+    // Stay-duration initial line. Blank underline on the left, then
+    // the duration phrase to its right.
     {
       const size = 11;
       const initBlankWidth = 80;
@@ -357,7 +366,7 @@ export function CommitmentSigningForm({
           color: rgb(0, 0, 0),
         });
       }
-      page.drawText("one hundred-eighty-one (181) day stay", {
+      page.drawText(`${durationPhraseText} day stay`, {
         x: marginX + initBlankWidth + 8,
         y,
         size,
@@ -447,19 +456,16 @@ export function CommitmentSigningForm({
     y -= 6;
     drawParagraph("TERMINATION OF RESIDENCY", { bold: true, spacingAfter: 6 });
     for (const [i, item] of [
-      "A 30-day written notice is required prior to terminating services.",
-      "This must be done at the beginning of the 6th month or the beginning of any month after 6 month commitment is completed.",
-      "Upon leaving, Resident's bedroom should be thoroughly cleaned.",
+      commitmentTerms.termination_notice,
+      commitmentTerms.termination_timing,
+      commitmentTerms.termination_cleaning,
     ].entries()) {
       drawParagraph(`${i + 1}. ${item}`, { indent: 20, spacingAfter: 4 });
     }
 
     y -= 6;
     drawParagraph("EARLY MOVE-OUT", { bold: true, spacingAfter: 6 });
-    drawParagraph(
-      "1. Leaving prior to the end of the 6 month commitment require a 48 hours' notice and no refunds will be issued.",
-      { indent: 20 }
-    );
+    drawParagraph(`1. ${commitmentTerms.early_move_out}`, { indent: 20 });
 
     y -= 10;
     drawParagraph(
@@ -744,17 +750,17 @@ export function CommitmentSigningForm({
             </span>{" "}
             (Hereinafter referred to as &ldquo;Resident&rdquo;) and {directorName}
             (hereinafter referred to as &ldquo;Executive Director&rdquo;) enter
-            into this agreement as follows: Resident shall commit to a one
-            hundred-eighty-one (181) days stay as indicated below: (Resident
+            into this agreement as follows: Resident shall commit to a{" "}
+            {durationPhraseText} days stay as indicated below: (Resident
             will initial below)
           </p>
 
-          {/* 181-day stay initial row. */}
+          {/* Stay-duration initial row. */}
           <div className="flex items-center gap-3 pl-2 pt-2">
             <span className="inline-block border-b border-black min-w-[80px] text-center font-semibold">
               {initialStamp || "\u00A0"}
             </span>
-            <span>one hundred-eighty-one (181) day stay</span>
+            <span>{durationPhraseText} day stay</span>
           </div>
 
           <p className="pt-3">
@@ -843,22 +849,16 @@ export function CommitmentSigningForm({
               Termination of Residency
             </p>
             <ol className="list-decimal space-y-1 pl-8">
-              <li>A 30-day written notice is required prior to terminating services.</li>
-              <li>
-                This must be done at the beginning of the 6th month or the
-                beginning of any month after 6 month commitment is completed.
-              </li>
-              <li>Upon leaving, Resident&apos;s bedroom should be thoroughly cleaned.</li>
+              <li>{commitmentTerms.termination_notice}</li>
+              <li>{commitmentTerms.termination_timing}</li>
+              <li>{commitmentTerms.termination_cleaning}</li>
             </ol>
           </div>
 
           <div className="space-y-2 pt-2">
             <p className="font-bold uppercase tracking-wide">Early Move-Out</p>
             <ol className="list-decimal space-y-1 pl-8">
-              <li>
-                Leaving prior to the end of the 6 month commitment require a
-                48 hours&apos; notice and no refunds will be issued.
-              </li>
+              <li>{commitmentTerms.early_move_out}</li>
             </ol>
           </div>
 
@@ -922,15 +922,15 @@ export function CommitmentSigningForm({
 
       {/* Resident-input card — collects initials + signature that
           flow back into the contract body above AND into the
-          generated PDF. Single initial applies to: the 181-day
-          stay row, the matched-address row, and the bottom-right
+          generated PDF. Single initial applies to: the stay-duration
+          row, the matched-address row, and the bottom-right
           INITIAL stamp on both pages. */}
       <Card>
         <CardHeader>
           <CardTitle>Initial &amp; Sign</CardTitle>
           <p className="text-sm text-muted-foreground">
             Type your initials and sign below to complete the agreement.
-            Your initials will be applied to the 181-day stay line, your
+            Your initials will be applied to the stay-duration line, your
             assigned address, and the bottom of each page.
           </p>
         </CardHeader>

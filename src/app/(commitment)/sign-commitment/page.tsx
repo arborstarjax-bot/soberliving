@@ -7,6 +7,7 @@ import {
 } from "@/lib/workspace";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CommitmentSigningForm } from "./commitment-signing-form";
+import { normalizeCommitmentTerms } from "@/lib/commitment-terms";
 
 export default async function SignCommitmentPage() {
   const user = await requireAuth();
@@ -248,6 +249,7 @@ export default async function SignCommitmentPage() {
         rentAmount={commitment.rent_amount}
         adminFee={commitment.admin_fee}
         paymentFrequency={commitment.payment_frequency}
+        commitmentTerms={normalizeCommitmentTerms(wsSettings?.commitment_terms)}
         rentDueDate={commitment.rent_due_date}
         commitmentStartDate={commitment.commitment_start_date}
         commitmentTerm={commitment.commitment_term}
