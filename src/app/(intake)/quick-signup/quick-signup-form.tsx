@@ -24,10 +24,10 @@ export function QuickSignupForm({
 
   const today = new Date().toISOString().split("T")[0];
 
-  // Signup succeeded — offer the document vault before the resident
-  // moves on to rules / the dashboard.
+  // Signup succeeded — offer the document vault before required
+  // acknowledgments, rules, and the dashboard.
   if (state && !state.error) {
-    return <IntakeDocumentsStep continueHref="/dashboard" />;
+    return <IntakeDocumentsStep continueHref="/checklist" />;
   }
 
   return (

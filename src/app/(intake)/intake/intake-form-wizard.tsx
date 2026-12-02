@@ -133,7 +133,7 @@ export function IntakeFormWizard({
           setError(result.error);
         } else {
           // Vault step — let the resident attach documents before
-          // moving on to rules acknowledgement.
+          // required acknowledgments and rules.
           setSubmitted(true);
         }
       } catch (err) {

@@ -7,6 +7,7 @@ import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
 import { NotificationBadge } from "./notification-badge";
 import { BulletinBadge } from "./bulletin-badge";
+import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
 export default async function DashboardLayout({
   children,
@@ -28,41 +29,49 @@ export default async function DashboardLayout({
   // trips (~400ms). Now everything fires in one Promise.all (~100ms).
   const adminClient = createAdminClient();
 
-  const [wsSettings, ws, pendingCheckInRes, hasNoLeaveRestriction] =
-    await Promise.all([
-      user.workspace_id
-        ? getWorkspaceSettings(user.workspace_id)
-        : Promise.resolve(null),
-      user.workspace_id
-        ? getWorkspace(user.workspace_id)
-        : Promise.resolve(null),
-      adminClient
-        .from("check_in_responses")
-        .select("id")
-        .eq("user_id", user.id)
-        .eq("status", "pending")
-        .limit(1)
-        .maybeSingle(),
-      user.role === "resident"
-        ? (async () => {
-            const supabase = await createClient();
-            const { data } = await supabase
-              .from("restrictions")
-              .select("id, residents!inner(user_id)")
-              .eq("residents.user_id", user.id)
-              .eq("residents.status", "active")
-              .eq("is_active", true)
-              .in("restriction_type", [
-                "no_leave",
-                "no_overnight",
-                "house_commitment",
-              ])
-              .limit(1)
-              .maybeSingle();
-            return !!data;
-          })()
-        : Promise.resolve(false),
-    ]);
+  const [
+    wsSettings,
+    ws,
+    pendingCheckInRes,
+    hasNoLeaveRestriction,
+    pendingIntakeAck,
+  ] = await Promise.all([
+    user.workspace_id
+      ? getWorkspaceSettings(user.workspace_id)
+      : Promise.resolve(null),
+    user.workspace_id
+      ? getWorkspace(user.workspace_id)
+      : Promise.resolve(null),
+    adminClient
+      .from("check_in_responses")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("status", "pending")
+      .limit(1)
+      .maybeSingle(),
+    user.role === "resident"
+      ? (async () => {
+          const supabase = await createClient();
+          const { data } = await supabase
+            .from("restrictions")
+            .select("id, residents!inner(user_id)")
+            .eq("residents.user_id", user.id)
+            .eq("residents.status", "active")
+            .eq("is_active", true)
+            .in("restriction_type", [
+              "no_leave",
+              "no_overnight",
+              "house_commitment",
+            ])
+            .limit(1)
+            .maybeSingle();
+          return !!data;
+        })()
+      : Promise.resolve(false),
+    user.is_resident && user.intake_completed
+      ? hasPendingIntakeAcknowledgments(user.id, user.workspace_id, adminClient)
+      : Promise.resolve(false),
+  ]);
 
   const commitmentRequired = wsSettings?.require_commitment !== false;
   const paymentsEnabled = wsSettings?.enable_payments !== false;
@@ -76,6 +85,12 @@ export default async function DashboardLayout({
       redirect("/quick-signup");
     }
     redirect("/intake");
+  }
+
+  // Required workspace forms come after application submission and before
+  // rules/commitment/dashboard access.
+  if (user.is_resident && user.intake_completed && pendingIntakeAck) {
+    redirect("/checklist");
   }
 
   // Any resident (including admins/managers who are also residents) who

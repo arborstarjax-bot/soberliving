@@ -7,8 +7,8 @@ Multi-workspace sober-living management PWA. Next.js 16 (App Router) + React 19 
 - `src/app/` — route groups:
   - `(auth)` — login/register/reset
   - `(dashboard)` — the staff + resident app (one shell, role-gated)
-  - `(intake)` — intake wizard, quick-signup, checklist
-  - `(commitment)`, `(rules)`, `(check-in)`, `(blocker)` — focused signing/ack flows
+  - `(intake)` — intake wizard, quick-signup
+  - `(onboarding)`, `(commitment)`, `(rules)`, `(check-in)`, `(blocker)` — focused signing/ack flows
   - `api/cron/` — 4 scheduled jobs (see below)
 - `src/lib/` — shared pure helpers (see "Key lib modules")
 - `src/components/` — shared UI (`ui/` = primitives, plus app-level components)
