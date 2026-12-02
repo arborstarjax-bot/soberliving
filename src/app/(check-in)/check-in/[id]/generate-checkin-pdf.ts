@@ -6,7 +6,8 @@ export async function generateCheckInPdf(
   formData: Record<string, string>,
   residentName: string,
   houseName: string,
-  residentSignature?: string | null
+  residentSignature?: string | null,
+  checkInConfig?: import("@/lib/checkin-config").CheckInConfig
 ): Promise<string> {
   const { PDFDocument, rgb, StandardFonts } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
@@ -64,8 +65,10 @@ export async function generateCheckInPdf(
   y -= 20;
 
   // Q2: Mandatory meetings (checkboxes)
+  const { meetingRequirementQuestion, normalizeCheckInConfig } =
+    await import("@/lib/checkin-config");
   drawText(
-    "2. Of your 7 mandatory meetings a week, are you making at least one of the following?",
+    `2. ${meetingRequirementQuestion(normalizeCheckInConfig(checkInConfig))}`,
     50,
     y,
     10,

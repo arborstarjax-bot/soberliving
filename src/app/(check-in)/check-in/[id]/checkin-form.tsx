@@ -9,12 +9,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SignaturePad } from "@/components/signature-pad";
 import { submitCheckIn } from "@/app/(dashboard)/check-ins/actions";
 import { generateCheckInPdf } from "./generate-checkin-pdf";
+import {
+  meetingRequirementQuestion,
+  type CheckInConfig,
+} from "@/lib/checkin-config";
 
 interface CheckInFormProps {
   responseId: string;
   residentName: string;
   houseName: string;
   initialData: Record<string, string> | null;
+  checkInConfig: CheckInConfig;
 }
 
 export function CheckInForm({
@@ -22,7 +27,9 @@ export function CheckInForm({
   residentName,
   houseName,
   initialData,
+  checkInConfig,
 }: CheckInFormProps) {
+  const meetingQuestion = meetingRequirementQuestion(checkInConfig);
   const router = useRouter();
   const [formData, setFormData] = useState<Record<string, string>>(
     initialData ?? {
@@ -77,7 +84,8 @@ export function CheckInForm({
           formData,
           residentName,
           houseName,
-          signature
+          signature,
+          checkInConfig
         );
         const result = await submitCheckIn(responseId, formData, pdfBase64);
         if (result?.error) {
@@ -147,8 +155,7 @@ export function CheckInForm({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            2. Of your 7 mandatory meetings a week, are you making at least one
-            of the following?
+            2. {meetingQuestion}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
             Check all that apply
