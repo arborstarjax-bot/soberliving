@@ -214,11 +214,11 @@ export function MeetingsView({ meetings, residents, showResident, isAdmin = fals
           <Badge variant="secondary">{thisWeek.length}</Badge>
         </div>
         {thisWeek.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-center text-sm text-muted-foreground">
-              No meetings logged yet this week.
-            </CardContent>
-          </Card>
+          <EmptyState
+            icon={Calendar}
+            title="No meetings logged yet this week"
+            description="Log a meeting to start this week's count."
+          />
         ) : (
           <div className="space-y-2">
             {thisWeek.map((m) => (

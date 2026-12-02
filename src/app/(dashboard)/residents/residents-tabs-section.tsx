@@ -27,9 +27,11 @@ import { getWorkspace, getWorkspaceSettings, getWorkspacePaymentConfig } from "@
 export async function ResidentsTabsSection({
   user,
   searchQuery = "",
+  initialTab = null,
 }: {
   user: SessionUser;
   searchQuery?: string;
+  initialTab?: string | null;
 }) {
   const supabase = await createClient();
   const houseFilter = getAccessibleHouseFilter(user);
@@ -237,7 +239,7 @@ export async function ResidentsTabsSection({
     deniedAt: string | null;
   }> = [];
 
-  if (isStaff && adminClient) {
+  if (isAdmin && adminClient) {
     type IntakeUser = {
       id: string;
       full_name: string;
@@ -412,7 +414,7 @@ export async function ResidentsTabsSection({
     houseName: string | null;
   }> = [];
 
-  if (isStaff && adminClient) {
+  if (isAdmin && adminClient) {
     let resentUsersQuery = adminClient
       .from("users")
       .select("id, full_name, email, intake_completed, application_resent")
@@ -500,6 +502,7 @@ export async function ResidentsTabsSection({
 
   return (
     <ResidentsTabs
+      initialTab={initialTab}
       paymentDefaults={paymentConfig}
       houses={houses ?? []}
       residents={normalizedResidents}

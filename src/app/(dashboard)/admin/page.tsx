@@ -523,6 +523,7 @@ export default async function AdminPage() {
             residentId={myResidentRec.id}
             residentName={myResidentRec.full_name}
             openSignOut={myOpenSignOut}
+            compact
           />
         </div>
       )}

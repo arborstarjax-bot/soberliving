@@ -25,6 +25,12 @@ interface Props {
   residentId: string;
   residentName: string;
   openSignOut: OpenSignOut | null;
+  /**
+   * Slim single-row rendering for staff dashboards, where signing out
+   * is a secondary action that shouldn't outrank operational content.
+   * The default (resident dashboard) keeps the large one-tap target.
+   */
+  compact?: boolean;
 }
 
 /**
@@ -36,7 +42,7 @@ interface Props {
  * Staff-on-behalf interactions happen on the /sign-out-sheet list
  * page — this component is resident-self-only.
  */
-export function SignOutToggle({ residentId, residentName, openSignOut }: Props) {
+export function SignOutToggle({ residentId, residentName, openSignOut, compact = false }: Props) {
   const [open, setOpen] = useState(false);
   const [signOutError, setSignOutError] = useState<string | undefined>(undefined);
   const [signOutPending, startSignOut] = useTransition();
@@ -60,6 +66,38 @@ export function SignOutToggle({ residentId, residentName, openSignOut }: Props) 
         setOpen(false);
       }
     });
+  }
+
+  if (openSignOut && compact) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-red-300 bg-red-50 px-4 py-2.5 text-red-900">
+        <div className="min-w-0 flex-1 text-sm">
+          <span className="font-semibold">Signed out</span>
+          <span className="mx-1.5 text-red-400">·</span>
+          <MapPin className="inline h-3.5 w-3.5 -mt-0.5" />{" "}
+          <span className="truncate">{openSignOut.destination}</span>
+          <span className="mx-1.5 text-red-400">·</span>
+          since{" "}
+          {new Date(openSignOut.time_out).toLocaleString(undefined, { timeZone: getRenderTimezone(),
+            weekday: "short",
+            hour: "numeric",
+            minute: "2-digit",
+          })}
+        </div>
+        <form action={signInAction}>
+          <input type="hidden" name="sign_out_id" value={openSignOut.id} />
+          <Button
+            type="submit"
+            size="sm"
+            disabled={signInPending}
+            className="bg-red-700 text-white hover:bg-red-800"
+          >
+            <LogIn className="mr-1 h-4 w-4" />
+            {signInPending ? "Signing in…" : "Sign In"}
+          </Button>
+        </form>
+      </div>
+    );
   }
 
   if (openSignOut) {
@@ -108,12 +146,19 @@ export function SignOutToggle({ residentId, residentName, openSignOut }: Props) 
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button
-            className="h-20 w-full rounded-2xl bg-green-600 text-xl font-bold text-white hover:bg-green-700 shadow-lg shadow-green-500/20 active:scale-[0.99]"
-          />
+          compact ? (
+            <Button
+              variant="outline"
+              className="w-full border-green-600/40 text-green-800 hover:bg-green-50"
+            />
+          ) : (
+            <Button
+              className="h-20 w-full rounded-2xl bg-green-600 text-xl font-bold text-white hover:bg-green-700 shadow-lg shadow-green-500/20 active:scale-[0.99]"
+            />
+          )
         }
       >
-        <LogOut className="mr-3 h-7 w-7" />
+        <LogOut className={compact ? "mr-2 h-4 w-4" : "mr-3 h-7 w-7"} />
         Sign Out of House
       </DialogTrigger>
       <DialogContent className="max-w-md">

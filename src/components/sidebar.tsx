@@ -238,12 +238,17 @@ export function Sidebar({
     return true;
   });
 
-  // Group adjacent items under small section headers.
+  // Group items under section headers. Items sharing a group are
+  // merged into one section even when the source list interleaves
+  // them — otherwise "Operations" etc. render as multiple duplicate
+  // headers down the sidebar. Sections appear in first-use order
+  // (ungrouped items like Home first); item order within a group
+  // follows the source list.
   const navSections: { group: string | null; items: NavItem[] }[] = [];
   for (const item of filteredItems) {
     const group = item.group ?? null;
-    const last = navSections[navSections.length - 1];
-    if (last && last.group === group) last.items.push(item);
+    const existing = navSections.find((sec) => sec.group === group);
+    if (existing) existing.items.push(item);
     else navSections.push({ group, items: [item] });
   }
 

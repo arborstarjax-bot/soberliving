@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -188,6 +188,7 @@ interface ResidentsTabsProps {
   intakeSections: IntakeSectionsConfig;
   intakeStandardForms: IntakeStandardFormsConfig;
   paymentDefaults?: import("@/lib/types").WorkspacePaymentConfig | null;
+  initialTab?: string | null;
   resentApplications?: ResentApplication[];
 }
 
@@ -209,13 +210,33 @@ export function ResidentsTabs({
   intakeSections,
   intakeStandardForms,
   paymentDefaults = null,
+  initialTab = null,
   resentApplications = [],
 }: ResidentsTabsProps) {
-  const [topTab, setTopTab] = useState<string>("residents");
+  const [topTab, setTopTab] = useState<string>(() => {
+    const valid = ["residents", "intake", "checkins", "applications", "archive"];
+    const adminOnly = ["intake", "applications"];
+    if (!initialTab || !valid.includes(initialTab)) return "residents";
+    if (adminOnly.includes(initialTab) && !isAdmin) return "residents";
+    return initialTab;
+  });
   const [intakeSubTab, setIntakeSubTab] = useState<"pending" | "denied">(
     "pending"
   );
   const [archiveFilter, setArchiveFilter] = useState<"all" | "on_leave" | "discharged">("all");
+
+  // Keep the address bar in sync with the visible tab so a reload or
+  // shared link reopens what the user is actually looking at — the
+  // initial deep link alone would otherwise go stale after the first
+  // tab switch. `history.replaceState` avoids a server round-trip;
+  // the param only seeds the initial state.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (topTab === "residents") params.delete("tab");
+    else params.set("tab", topTab);
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+  }, [topTab]);
   // Build a unified list of all people
   // Start with staff users (they sort first)
   const staffResidentIds = new Set(
@@ -599,7 +620,7 @@ export function ResidentsTabs({
       )}
 
       {/* Intake view */}
-      {topTab === "intake" && (
+      {topTab === "intake" && isAdmin && (
         <div className="space-y-4">
           <Tabs
             value={intakeSubTab}
@@ -915,7 +936,7 @@ export function ResidentsTabs({
       )}
 
       {/* Applications view — admin can resend the full application to any active resident */}
-      {topTab === "applications" && (
+      {topTab === "applications" && isAdmin && (
         <div className="space-y-4">
           {/* Resent applications pending admin review */}
           {resentApplications.filter((a) => a.status === "pending_review")
