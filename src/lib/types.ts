@@ -74,6 +74,7 @@ export interface WorkspaceSettings {
   intake_sections?: IntakeSectionsConfig;
   intake_standard_forms?: IntakeStandardFormsConfig;
   rules_text: string | null;
+  commitment_terms?: Record<string, unknown> | null;
   rules_slides?: WorkspaceRulesSlide[] | null;
   rules_document_id: string | null;
   require_rule_checkoff: boolean;
