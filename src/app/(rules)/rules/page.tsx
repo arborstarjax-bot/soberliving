@@ -22,7 +22,8 @@ export default async function RulesPage() {
 
   const slides = buildRulesSlides(
     workspace?.name ?? "the house",
-    settings?.rules_text
+    settings?.rules_text,
+    settings?.rules_slides
   );
 
   return (

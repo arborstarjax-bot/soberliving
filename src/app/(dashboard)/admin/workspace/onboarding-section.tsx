@@ -48,6 +48,26 @@ function Toggle({
   );
 }
 
+function parseRulesSlidesJson(raw: string): {
+  value: unknown;
+  error: string | null;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) return { value: null, error: null };
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (!Array.isArray(parsed)) {
+      return {
+        value: undefined,
+        error: "Rules deck must be a JSON array of slide objects",
+      };
+    }
+    return { value: parsed, error: null };
+  } catch {
+    return { value: undefined, error: "Rules deck is not valid JSON" };
+  }
+}
+
 export function OnboardingSection({
   workspaceId,
   settings,
@@ -116,6 +136,9 @@ export function OnboardingSection({
     normalizeIntakeStandardForms(settings?.intake_standard_forms)
   );
   const [rulesText, setRulesText] = useState(settings?.rules_text ?? "");
+  const [rulesSlidesJson, setRulesSlidesJson] = useState(
+    settings?.rules_slides ? JSON.stringify(settings.rules_slides, null, 2) : ""
+  );
   const [directorName, setDirectorName] = useState(settings?.director_name ?? "");
   const [requireRuleCheckoff, setRequireRuleCheckoff] = useState(
     settings?.require_rule_checkoff ?? false
@@ -169,6 +192,7 @@ export function OnboardingSection({
       intake_sections: intakeSections,
       intake_standard_forms: intakeStandardForms,
       rules_text: rulesText || null,
+      rules_slides: parseRulesSlidesJson(rulesSlidesJson).value,
       require_rule_checkoff: requireRuleCheckoff,
       director_name: directorName || null,
       timezone,
@@ -181,6 +205,13 @@ export function OnboardingSection({
   // Each section's Save button writes only its own columns, so a save in
   // one area can't fail on another area's columns the database lacks.
   function handleSave(fields: Field[]) {
+    if (fields.includes("rules_slides")) {
+      const { error } = parseRulesSlidesJson(rulesSlidesJson);
+      if (error) {
+        setMessage(error);
+        return;
+      }
+    }
     const all = buildPayload();
     const payload: Record<string, unknown> = {};
     for (const f of fields) payload[f] = all[f];
@@ -672,6 +703,32 @@ export function OnboardingSection({
             className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
             placeholder="Enter house rules, one per line…"
           />
+          <details className="rounded-md border p-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              Advanced: structured rules deck
+            </summary>
+            <p className="mt-2 text-sm text-muted-foreground">
+              When present, this JSON deck replaces both the rules sheet
+              above and the built-in default. Each slide is an object like
+              {'{"title": "Zero Tolerance Rules", "items": [{"num": 1, "text": "Rule text with <strong>HTML</strong>"}]}'}.
+              Use {'{house}'} where the workspace name should appear. Clear
+              the box to remove the deck. Legacy decks may contain the
+              original operator&apos;s house name — it is replaced with the
+              workspace name at render time.
+            </p>
+            <textarea
+              value={rulesSlidesJson}
+              onChange={(e) => setRulesSlidesJson(e.target.value)}
+              rows={8}
+              className="mt-2 flex w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs"
+              placeholder='[{"title": "House Rules & Consequences", "note": "{house} — read each section carefully."}]'
+            />
+            {parseRulesSlidesJson(rulesSlidesJson).error && (
+              <p className="mt-1 text-sm text-destructive">
+                {parseRulesSlidesJson(rulesSlidesJson).error}
+              </p>
+            )}
+          </details>
           <div className="flex items-center justify-between">
             <div>
               <Label htmlFor="require-rule-checkoff">
@@ -716,7 +773,7 @@ export function OnboardingSection({
         </div>
 
         <div className="flex items-center gap-3">
-          <Button onClick={() => handleSave(["intake_mode", "intake_steps", "intake_sections", "intake_standard_forms", "rules_text", "require_rule_checkoff"])} disabled={pending}>
+          <Button onClick={() => handleSave(["intake_mode", "intake_steps", "intake_sections", "intake_standard_forms", "rules_text", "rules_slides", "require_rule_checkoff"])} disabled={pending}>
             {pending ? "Saving..." : "Save Changes"}
           </Button>
         </div>

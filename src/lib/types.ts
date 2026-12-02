@@ -74,6 +74,7 @@ export interface WorkspaceSettings {
   intake_sections?: IntakeSectionsConfig;
   intake_standard_forms?: IntakeStandardFormsConfig;
   rules_text: string | null;
+  rules_slides?: WorkspaceRulesSlide[] | null;
   rules_document_id: string | null;
   require_rule_checkoff: boolean;
   director_name: string | null;
@@ -90,6 +91,15 @@ export interface WorkspaceSettings {
   }[];
   created_at: string;
   updated_at: string;
+}
+
+export interface WorkspaceRulesSlide {
+  title: string;
+  titleColor?: "green" | "blue" | "yellow";
+  items?: { num?: number; text: string }[];
+  bullets?: string[];
+  warning?: string;
+  note?: string;
 }
 
 export interface WorkspacePaymentConfig {
