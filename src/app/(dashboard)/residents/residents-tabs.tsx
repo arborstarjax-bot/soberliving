@@ -629,7 +629,7 @@ export function ResidentsTabs({
               setIntakeSubTab(v as "pending" | "denied")
             }
           >
-            <ScrollableTabs><TabsList className="flex h-auto w-full justify-start  [&>button]:flex-none [&>button]:whitespace-nowrap">
+            <ScrollableTabs><TabsList className="flex h-auto w-full justify-start overflow-x-visible  [&>button]:flex-none [&>button]:whitespace-nowrap">
               <TabsTrigger value="pending" className="gap-2">
                 Pending
                 <Badge variant="secondary">{pendingIntakeCount}</Badge>
