@@ -11,7 +11,7 @@ import { ApplicationReview } from "./application-review";
 import { EditPendingCommitmentDialog } from "./edit-pending-commitment-dialog";
 import { ResendCommitmentButton } from "./resend-commitment-button";
 import { formatDateOnly, getHouseToday } from "@/lib/timezone";
-import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
+import { getWorkspace, getWorkspaceSettings, getWorkspacePaymentConfig } from "@/lib/workspace";
 import {
   normalizeIntakeSections,
   normalizeIntakeStandardForms,
@@ -122,6 +122,9 @@ export default async function IntakeReviewPage({
   // Fetch workspace settings to determine if commitment is required
   const wsSettings = currentUser.workspace_id
     ? await getWorkspaceSettings(currentUser.workspace_id)
+    : null;
+  const paymentConfig = currentUser.workspace_id
+    ? await getWorkspacePaymentConfig(currentUser.workspace_id)
     : null;
   const requireCommitment = wsSettings?.require_commitment !== false;
   const ws = currentUser.workspace_id
@@ -298,6 +301,7 @@ export default async function IntakeReviewPage({
                   staffSignedOffAt={staffSignedOffAt}
                   requireCommitment={requireCommitment}
                   facilityName={facilityName}
+                  paymentDefaults={paymentConfig}
                   intakeSections={intakeSections}
                   intakeStandardForms={intakeStandardForms}
                 />

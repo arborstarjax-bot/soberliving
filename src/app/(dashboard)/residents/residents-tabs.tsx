@@ -187,6 +187,7 @@ interface ResidentsTabsProps {
   facilityName?: string;
   intakeSections: IntakeSectionsConfig;
   intakeStandardForms: IntakeStandardFormsConfig;
+  paymentDefaults?: import("@/lib/types").WorkspacePaymentConfig | null;
   resentApplications?: ResentApplication[];
 }
 
@@ -207,6 +208,7 @@ export function ResidentsTabs({
   facilityName = "Sober Living",
   intakeSections,
   intakeStandardForms,
+  paymentDefaults = null,
   resentApplications = [],
 }: ResidentsTabsProps) {
   const [topTab, setTopTab] = useState<string>("residents");
@@ -755,6 +757,7 @@ export function ResidentsTabs({
                       facilityName={facilityName}
                       intakeSections={intakeSections}
                       intakeStandardForms={intakeStandardForms}
+                      paymentDefaults={paymentDefaults}
                     />
                   </div>
                 ))}

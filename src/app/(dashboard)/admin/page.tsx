@@ -4,7 +4,7 @@ import { getAccessibleHouseFilter } from "@/lib/permissions";
 import { getHouseToday } from "@/lib/timezone";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Sparkles } from "lucide-react";
 import { SignOutToggle } from "../sign-out-sheet/sign-out-toggle";
 import {
   DashboardGrid,
@@ -524,6 +524,24 @@ export default async function AdminPage() {
             residentName={myResidentRec.full_name}
             openSignOut={myOpenSignOut}
           />
+        </div>
+      )}
+      {isAdmin && houses.length === 0 && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <span className="text-sm">
+              <strong>Finish setting up your workspace</strong> — the guided
+              assistant walks you through houses, intake, rules, and
+              payments in about two minutes.
+            </span>
+          </div>
+          <Link
+            href="/admin/setup"
+            className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+          >
+            Open Setup Assistant
+          </Link>
         </div>
       )}
       {isAdmin && pendingIntakeCount > 0 && (
