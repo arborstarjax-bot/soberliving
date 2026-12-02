@@ -13,6 +13,7 @@ import type {
   IntakeSectionsConfig,
   IntakeStandardFormsConfig,
 } from "@/lib/intake-config";
+import { normalizeCheckInConfig } from "@/lib/checkin-config";
 
 // --- Workspace General ---
 
@@ -60,6 +61,7 @@ export async function updateWorkspaceSettings(
     rules_text?: string | null;
     rules_slides?: unknown;
     commitment_terms?: Record<string, unknown> | null;
+    check_in_config?: Record<string, unknown> | null;
     rules_document_id?: string | null;
     require_rule_checkoff?: boolean;
     director_name?: string | null;
@@ -177,6 +179,13 @@ export async function updateWorkspaceSettings(
         : {}),
       ...(settings.commitment_terms !== undefined
         ? { commitment_terms: settings.commitment_terms }
+        : {}),
+      ...(settings.check_in_config !== undefined
+        ? {
+            check_in_config: settings.check_in_config
+              ? normalizeCheckInConfig(settings.check_in_config)
+              : null,
+          }
         : {}),
       ...(settings.director_name !== undefined
         ? { director_name: settings.director_name }

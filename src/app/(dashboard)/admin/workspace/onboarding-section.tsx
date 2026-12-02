@@ -144,6 +144,15 @@ export function OnboardingSection({
   const [commitmentTerms, setCommitmentTerms] = useState(() =>
     normalizeCommitmentTerms(settings?.commitment_terms)
   );
+  const [meetingRequirement, setMeetingRequirement] = useState<string>(() => {
+    const raw = settings?.check_in_config as
+      | { weekly_meeting_requirement?: unknown }
+      | null
+      | undefined;
+    return typeof raw?.weekly_meeting_requirement === "number"
+      ? String(raw.weekly_meeting_requirement)
+      : "";
+  });
   const [requireRuleCheckoff, setRequireRuleCheckoff] = useState(
     settings?.require_rule_checkoff ?? false
   );
@@ -200,6 +209,11 @@ export function OnboardingSection({
       require_rule_checkoff: requireRuleCheckoff,
       director_name: directorName || null,
       commitment_terms: commitmentTerms,
+      check_in_config: {
+        weekly_meeting_requirement: meetingRequirement.trim()
+          ? Number(meetingRequirement)
+          : null,
+      },
       timezone,
       check_in_schedules: schedules,
       resident_modules: residentModules,
@@ -835,6 +849,36 @@ export function OnboardingSection({
             disabled={pending}
           >
             {pending ? "Saving..." : "Save Contract Terms"}
+          </Button>
+        </div>
+
+        <div className="space-y-3 rounded-md border p-3">
+          <div>
+            <Label htmlFor="meeting-requirement">
+              Weekly meeting requirement
+            </Label>
+            <p className="text-sm text-muted-foreground">
+              Printed in monthly check-in question 2 ("Of your N mandatory
+              meetings a week…"). Leave blank for generic "required weekly
+              meetings" phrasing.
+            </p>
+            <input
+              id="meeting-requirement"
+              type="number"
+              min={1}
+              max={100}
+              value={meetingRequirement}
+              onChange={(e) => setMeetingRequirement(e.target.value)}
+              className="mt-2 flex w-32 rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+              placeholder="e.g. 7"
+            />
+          </div>
+          <Button
+            variant="outline"
+            onClick={() => handleSave(["check_in_config"])}
+            disabled={pending}
+          >
+            {pending ? "Saving..." : "Save Meeting Requirement"}
           </Button>
         </div>
 
