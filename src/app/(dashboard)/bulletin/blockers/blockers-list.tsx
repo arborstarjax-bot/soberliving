@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -123,6 +124,7 @@ function BlockerRow({
   currentUserId: string;
   currentUserRole: UserRole;
 }) {
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [isDeleting, startDeleteTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -133,8 +135,13 @@ function BlockerRow({
   const canDelete =
     currentUserRole === "admin" || item.created_by === currentUserId;
 
-  function handleArchive() {
-    if (!confirm("Archive this blocker? Residents who haven't acknowledged yet will no longer be blocked by it.")) {
+  async function handleArchive() {
+    if (
+      !(await confirm({
+        title: "Archive this blocker?",
+        body: "Residents who haven't acknowledged yet will no longer be blocked by it.",
+      }))
+    ) {
       return;
     }
     setError(null);
@@ -144,11 +151,13 @@ function BlockerRow({
     });
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (
-      !confirm(
-        "Delete this notice permanently? All acknowledgments will also be removed. This cannot be undone."
-      )
+      !(await confirm({
+        title: "Delete this notice permanently?",
+        body: "All acknowledgments will also be removed. This cannot be undone.",
+        destructive: true,
+      }))
     ) {
       return;
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { compressImage } from "@/lib/compress-image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,6 +66,7 @@ interface Props {
 }
 
 export function DemeritMatrix({ houses, residents, demerits, userRole }: Props) {
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [selectedResident, setSelectedResident] = useState<Resident | null>(null);
   const [selectedDemeritIndex, setSelectedDemeritIndex] = useState<number | null>(null);
@@ -342,7 +344,12 @@ export function DemeritMatrix({ houses, residents, demerits, userRole }: Props) 
                           disabled={isPending}
                           onClick={() =>
                             startTransition(async () => {
-                              if (confirm("Delete this demerit?")) {
+                              if (
+                                await confirm({
+                                  title: "Delete this demerit?",
+                                  destructive: true,
+                                })
+                              ) {
                                 await deleteDemerit(editingDemerit.id);
                                 setEditingDemerit(null);
                               }

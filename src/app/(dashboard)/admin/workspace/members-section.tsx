@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useEffect } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import {
   Card,
   CardContent,
@@ -27,6 +28,7 @@ export function MembersSection({
   members: (WorkspaceMember & { user: { email: string; full_name: string } })[];
   pendingMembers: (WorkspaceMember & { user: { email: string; full_name: string } })[];
 }) {
+  const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
@@ -53,8 +55,9 @@ export function MembersSection({
     });
   }
 
-  function handleDeny(memberId: string) {
-    if (!confirm("Deny this member's request to join?")) return;
+  async function handleDeny(memberId: string) {
+    if (!(await confirm({ title: "Deny this member's request to join?" })))
+      return;
     startTransition(async () => {
       const result = await denyPendingMember(memberId);
       if (result.error) setMessage(result.error);
@@ -62,8 +65,14 @@ export function MembersSection({
     });
   }
 
-  function handleRemove(memberId: string) {
-    if (!confirm("Remove this member from the workspace?")) return;
+  async function handleRemove(memberId: string) {
+    if (
+      !(await confirm({
+        title: "Remove this member from the workspace?",
+        destructive: true,
+      }))
+    )
+      return;
     startTransition(async () => {
       const result = await removeWorkspaceMember(memberId);
       if (result.error) setMessage(result.error);

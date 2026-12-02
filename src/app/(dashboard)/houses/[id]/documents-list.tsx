@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyState } from "@/components/ui/empty-state";
+import { useConfirm } from "@/components/confirm-provider";
 import { useState, useTransition } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -55,10 +56,15 @@ export function DocumentsList({
   canManage,
   signedUrls,
 }: DocumentsListProps) {
+  const confirm = useConfirm();
+  const [actionError, setActionError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   return (
     <div className="space-y-4">
+      {actionError && (
+        <p className="text-sm text-destructive px-1">{actionError}</p>
+      )}
       {canManage && (
         <div className="flex justify-end">
           <UploadDialog houseId={houseId} />
@@ -131,15 +137,18 @@ export function DocumentsList({
                         size="sm"
                         className="h-8 w-8 p-0 text-destructive"
                         disabled={isPending}
-                        onClick={() => {
+                        onClick={async () => {
                           if (
-                            typeof window !== "undefined" &&
-                            !window.confirm(`Delete "${doc.name}"?`)
+                            !(await confirm({
+                              title: `Delete "${doc.name}"?`,
+                              destructive: true,
+                            }))
                           )
                             return;
+                          setActionError(null);
                           startTransition(async () => {
                             const result = await deleteHouseDocument(doc.id);
-                            if (result?.error) alert(result.error);
+                            if (result?.error) setActionError(result.error);
                           });
                         }}
                       >

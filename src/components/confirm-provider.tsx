@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-export interface ConfirmOptions {
+interface ConfirmOptions {
   title: string;
   body?: string;
   confirmLabel?: string;
@@ -31,12 +31,14 @@ type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;
 const ConfirmContext = createContext<ConfirmFn | null>(null);
 
 /**
- * App-wide styled replacement for window.confirm(). Mount
- * `<ConfirmProvider>` once (done in the dashboard layout); any client
- * component can then:
+ * App-wide replacement for window.confirm(). The provider is mounted
+ * once in the dashboard layout, so any client component inside it can
+ * do:
  *
  *   const confirm = useConfirm();
- *   if (!(await confirm({ title: "Delete?", destructive: true }))) return;
+ *   if (!(await confirm({ title: "Delete this post?", destructive: true }))) return;
+ *
+ * No JSX injection needed — the dialog renders at the provider level.
  */
 export function useConfirm(): ConfirmFn {
   const fn = useContext(ConfirmContext);
@@ -51,7 +53,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [opts, setOpts] = useState<ConfirmOptions>({ title: "" });
   const resolver = useRef<((value: boolean) => void) | null>(null);
 
-  const confirm = useCallback<ConfirmFn>((options) => {
+  const confirm = useCallback((options: ConfirmOptions): Promise<boolean> => {
+    // If a second confirm is requested while one is open, treat the
+    // first as cancelled so its promise never hangs.
+    resolver.current?.(false);
     setOpts(options);
     setOpen(true);
     return new Promise<boolean>((resolve) => {

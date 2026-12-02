@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,8 +116,13 @@ function SupplyGroup({
   startTransition: React.TransitionStartFunction;
   highlight?: boolean;
 }) {
+  const confirm = useConfirm();
+  const [actionError, setActionError] = useState<string | null>(null);
   return (
     <div className="space-y-2">
+      {actionError && (
+        <p className="text-sm text-destructive px-1">{actionError}</p>
+      )}
       <div className="flex items-center gap-2">
         <h3 className="text-sm font-medium">{title}</h3>
         <Badge variant="outline" className="text-[10px]">
@@ -152,7 +158,7 @@ function SupplyGroup({
                       onClick={() =>
                         startTransition(async () => {
                           const result = await toggleSupplyStock(item.id);
-                          if (result?.error) alert(result.error);
+                          if (result?.error) setActionError(result.error);
                         })
                       }
                     >
@@ -163,15 +169,18 @@ function SupplyGroup({
                       size="sm"
                       className="h-7 w-7 p-0 text-destructive"
                       disabled={isPending}
-                      onClick={() => {
+                      onClick={async () => {
                         if (
-                          typeof window !== "undefined" &&
-                          !window.confirm(`Delete "${item.name}"?`)
+                          !(await confirm({
+                            title: `Delete "${item.name}"?`,
+                            destructive: true,
+                          }))
                         )
                           return;
+                        setActionError(null);
                         startTransition(async () => {
                           const result = await deleteSupplyItem(item.id);
-                          if (result?.error) alert(result.error);
+                          if (result?.error) setActionError(result.error);
                         });
                       }}
                     >

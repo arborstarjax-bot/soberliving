@@ -1,6 +1,7 @@
 "use client";
 
 import type { ActionResult } from "@/lib/action-result";
+import { useConfirm } from "@/components/confirm-provider";
 import { useState, useTransition, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -251,6 +252,7 @@ export function BulletinFeed({
   currentUserId: string;
   currentUserRole: UserRole;
 }) {
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const isStaff = currentUserRole === "admin" || currentUserRole === "manager";
 
@@ -339,12 +341,16 @@ export function BulletinFeed({
                     {post.author_id !== currentUserId && (
                       <DropdownMenuItem
                         disabled={isPending}
-                        onClick={() => {
-                          if (confirm("Report this post to workspace admins?")) {
-                            startTransition(() => {
-                              reportBulletinPost(post.id);
-                            });
-                          }
+                        onClick={async () => {
+                          if (
+                            !(await confirm({
+                              title: "Report this post to workspace admins?",
+                            }))
+                          )
+                            return;
+                          startTransition(() => {
+                            reportBulletinPost(post.id);
+                          });
                         }}
                       >
                         <Flag className="mr-2 h-4 w-4" />
@@ -355,12 +361,18 @@ export function BulletinFeed({
                       <DropdownMenuItem
                         disabled={isPending}
                         className="text-destructive"
-                        onClick={() => {
-                          if (confirm("Delete this post? This cannot be undone.")) {
-                            startTransition(() => {
-                              deleteBulletinPost(post.id);
-                            });
-                          }
+                        onClick={async () => {
+                          if (
+                            !(await confirm({
+                              title: "Delete this post?",
+                              body: "This cannot be undone.",
+                              destructive: true,
+                            }))
+                          )
+                            return;
+                          startTransition(() => {
+                            deleteBulletinPost(post.id);
+                          });
                         }}
                       >
                         <Trash2 className="mr-2 h-4 w-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useActionState } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { assignRotationChore, unassignRotationChore, rotateSchedule, markSignoffComplete, reviewSignoff, overrideSignoffStatus } from "./actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -236,6 +237,7 @@ export function RotationBoard({
 }
 
 function UnassignButton({ assignmentId }: { assignmentId: string }) {
+  const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -244,12 +246,17 @@ function UnassignButton({ assignmentId }: { assignmentId: string }) {
       disabled={pending}
       className="inline-flex items-center justify-center h-5 w-5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
       title="Unassign"
-      onClick={() => {
-        if (confirm("Unassign this chore? All signoff records will be removed.")) {
-          startTransition(() => {
-            unassignRotationChore(assignmentId);
-          });
-        }
+      onClick={async () => {
+        if (
+          !(await confirm({
+            title: "Unassign this chore?",
+            body: "All signoff records will be removed.",
+          }))
+        )
+          return;
+        startTransition(() => {
+          unassignRotationChore(assignmentId);
+        });
       }}
     >
       {pending ? <span className="text-xs">…</span> : <X className="h-3 w-3" />}
@@ -258,6 +265,7 @@ function UnassignButton({ assignmentId }: { assignmentId: string }) {
 }
 
 function RotateButton({ rotationId }: { rotationId: string }) {
+  const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -265,12 +273,17 @@ function RotateButton({ rotationId }: { rotationId: string }) {
       variant="outline"
       size="sm"
       disabled={pending}
-      onClick={() => {
-        if (confirm("Rotate all chore assignments? This will shift residents by one position and reset signoffs.")) {
-          startTransition(() => {
-            rotateSchedule(rotationId);
-          });
-        }
+      onClick={async () => {
+        if (
+          !(await confirm({
+            title: "Rotate all chore assignments?",
+            body: "This will shift residents by one position and reset signoffs.",
+          }))
+        )
+          return;
+        startTransition(() => {
+          rotateSchedule(rotationId);
+        });
       }}
     >
       <RefreshCw className={`h-4 w-4 mr-1 ${pending ? "animate-spin" : ""}`} />
