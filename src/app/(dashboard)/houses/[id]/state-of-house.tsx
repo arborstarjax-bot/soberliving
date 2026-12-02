@@ -105,7 +105,7 @@ export function StateOfHouseView({
       <Card>
         <CardContent className="space-y-3 py-4">
           <Tabs value={range}>
-            <ScrollableTabs><TabsList className="w-full justify-start [&>button]:flex-none [&>button]:whitespace-nowrap">
+            <ScrollableTabs><TabsList className="w-full justify-start overflow-x-visible [&>button]:flex-none [&>button]:whitespace-nowrap">
               {RANGE_OPTIONS.map((opt) => (
                 <TabsTrigger
                   key={opt.value}

@@ -125,7 +125,7 @@ export default async function HouseDetailPage(props: PageProps<"/houses/[id]">) 
           query params). Each tab body is its own `<Suspense>` island; only
           the active tab's data fetches. */}
       <Tabs value={tabParam}>
-        <ScrollableTabs><TabsList className="w-full justify-start [&>a]:flex-none [&>a]:whitespace-nowrap [&>button]:flex-none [&>button]:whitespace-nowrap">
+        <ScrollableTabs><TabsList className="w-full justify-start overflow-x-visible [&>a]:flex-none [&>a]:whitespace-nowrap [&>button]:flex-none [&>button]:whitespace-nowrap">
           <TabsTrigger
             value="occupancy"
             nativeButton={false}
