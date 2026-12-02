@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ScrollableTabs } from "@/components/ui/scrollable-tabs";
 import { requireAuth } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { canAccessHouse } from "@/lib/permissions";
@@ -124,7 +125,7 @@ export default async function HouseDetailPage(props: PageProps<"/houses/[id]">) 
           query params). Each tab body is its own `<Suspense>` island; only
           the active tab's data fetches. */}
       <Tabs value={tabParam}>
-        <TabsList className="w-full overflow-x-auto justify-start no-scrollbar [&>a]:flex-none [&>a]:whitespace-nowrap [&>button]:flex-none [&>button]:whitespace-nowrap">
+        <ScrollableTabs><TabsList className="w-full justify-start [&>a]:flex-none [&>a]:whitespace-nowrap [&>button]:flex-none [&>button]:whitespace-nowrap">
           <TabsTrigger
             value="occupancy"
             nativeButton={false}
@@ -174,7 +175,7 @@ export default async function HouseDetailPage(props: PageProps<"/houses/[id]">) 
           >
             Activity
           </TabsTrigger>
-        </TabsList>
+        </TabsList></ScrollableTabs>
 
         <TabsContent value="occupancy" className="mt-4">
           {tabParam === "occupancy" && (

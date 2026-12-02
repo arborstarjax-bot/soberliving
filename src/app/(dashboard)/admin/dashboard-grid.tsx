@@ -115,7 +115,7 @@ export function DashboardGrid({
   missedChores,
 }: Props) {
   return (
-    <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
       <ExpandCard
         label="Houses"
         value={houses.length}
@@ -358,7 +358,10 @@ function ExpandCard({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <Card>
+    // Expanded cards span the full grid width: at 2-per-row mobile
+    // density the person rows inside (name + destination + time)
+    // are unreadable squeezed into half a phone screen.
+    <Card className={open ? "col-span-full" : undefined}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

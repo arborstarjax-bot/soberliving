@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ScrollableTabs } from "@/components/ui/scrollable-tabs";
 import Link from "next/link";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import {
@@ -104,7 +105,7 @@ export function StateOfHouseView({
       <Card>
         <CardContent className="space-y-3 py-4">
           <Tabs value={range}>
-            <TabsList className="w-full overflow-x-auto justify-start no-scrollbar [&>button]:flex-none [&>button]:whitespace-nowrap">
+            <ScrollableTabs><TabsList className="w-full justify-start [&>button]:flex-none [&>button]:whitespace-nowrap">
               {RANGE_OPTIONS.map((opt) => (
                 <TabsTrigger
                   key={opt.value}
@@ -115,7 +116,7 @@ export function StateOfHouseView({
                   {opt.label}
                 </TabsTrigger>
               ))}
-            </TabsList>
+            </TabsList></ScrollableTabs>
           </Tabs>
           {range === "custom" && (
             <form
