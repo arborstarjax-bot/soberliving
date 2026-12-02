@@ -33,6 +33,7 @@ interface Props {
   staffSignedOffAt: string | null;
   requireCommitment: boolean;
   facilityName: string;
+  paymentDefaults: import("@/lib/types").WorkspacePaymentConfig | null;
   intakeSections: IntakeSectionsConfig;
   intakeStandardForms: IntakeStandardFormsConfig;
 }
@@ -66,6 +67,7 @@ export function ApplicationReview({
   staffSignedOffAt,
   requireCommitment,
   facilityName,
+  paymentDefaults,
   intakeSections,
   intakeStandardForms,
 }: Props) {
@@ -206,6 +208,7 @@ export function ApplicationReview({
             userName={userName}
             houses={houses}
             requireCommitment={requireCommitment}
+            paymentDefaults={paymentDefaults}
           />
         ) : (
           <div className="rounded-lg border border-yellow-300 bg-yellow-50/60 p-4 text-sm flex items-start gap-2">

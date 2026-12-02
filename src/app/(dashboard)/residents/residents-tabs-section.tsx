@@ -9,7 +9,7 @@ import {
   normalizeIntakeSections,
   normalizeIntakeStandardForms,
 } from "@/lib/intake-config";
-import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
+import { getWorkspace, getWorkspaceSettings, getWorkspacePaymentConfig } from "@/lib/workspace";
 
 /**
  * Heavy data gather for the Residents page. Rendered inside a
@@ -486,6 +486,9 @@ export async function ResidentsTabsSection({
   const wsSettings = user.workspace_id
     ? await getWorkspaceSettings(user.workspace_id)
     : null;
+  const paymentConfig = user.workspace_id
+    ? await getWorkspacePaymentConfig(user.workspace_id)
+    : null;
   const requireCommitment = wsSettings?.require_commitment !== false;
   const requireApplication = wsSettings?.require_application !== false;
   const ws = user.workspace_id ? await getWorkspace(user.workspace_id) : null;
@@ -497,6 +500,7 @@ export async function ResidentsTabsSection({
 
   return (
     <ResidentsTabs
+      paymentDefaults={paymentConfig}
       houses={houses ?? []}
       residents={normalizedResidents}
       staffUsers={normalizedStaff}

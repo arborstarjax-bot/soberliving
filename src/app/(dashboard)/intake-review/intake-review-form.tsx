@@ -33,9 +33,10 @@ interface IntakeReviewFormProps {
   userName: string;
   houses: House[];
   requireCommitment: boolean;
+  paymentDefaults: import("@/lib/types").WorkspacePaymentConfig | null;
 }
 
-export function IntakeReviewForm({ userId, userName, houses, requireCommitment }: IntakeReviewFormProps) {
+export function IntakeReviewForm({ userId, userName, houses, requireCommitment, paymentDefaults }: IntakeReviewFormProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -48,8 +49,19 @@ export function IntakeReviewForm({ userId, userName, houses, requireCommitment }
   const [roomsError, setRoomsError] = useState<string | null>(null);
   const [roomsLoaded, setRoomsLoaded] = useState(false);
 
-  const [paymentFrequency, setPaymentFrequency] = useState<"weekly" | "monthly">("monthly");
-  const [rentAmount, setRentAmount] = useState("800");
+  const [paymentFrequency, setPaymentFrequency] = useState<"weekly" | "monthly">(
+    paymentDefaults?.payment_frequency === "weekly" ? "weekly" : "monthly"
+  );
+  const [rentAmount, setRentAmount] = useState(() => {
+    if (!paymentDefaults) return "800";
+    return String(
+      paymentDefaults.payment_frequency === "weekly"
+        ? paymentDefaults.default_weekly_rent_amount
+        : paymentDefaults.default_rent_amount
+    );
+  });
+  // No workspace-level admin-fee default exists in payment config yet;
+  // 200 matches the legacy intake default and remains staff-editable.
   const [adminFee, setAdminFee] = useState("200");
   const [commitmentStartDate, setCommitmentStartDate] = useState(
     getHouseToday()

@@ -25,7 +25,7 @@ import {
   updatePaymentConfig,
   getWorkspaceInviteLink,
 } from "../workspace/actions";
-import { createHouse } from "../../houses/actions";
+import { createHouseInSetup } from "./actions";
 import type { PaymentFrequencyOption, PaymentMethod, WorkspaceSettings } from "@/lib/types";
 
 /**
@@ -94,19 +94,26 @@ export function SetupWizard({
   const [houses, setHouses] = useState(existingHouses.map((h) => h.name));
   const [newHouse, setNewHouse] = useState("");
   const [housesCreated, setHousesCreated] = useState(existingHouses.length > 0);
+  const [houseIds, setHouseIds] = useState<string[]>(existingHouses.map((h) => h.id));
 
   const [chargesRent, setChargesRent] = useState(settings?.enable_payments !== false);
-  const [usesChores, setUsesChores] = useState(true);
-  const [usesMeetings, setUsesMeetings] = useState(true);
-  const [usesUa, setUsesUa] = useState(false);
+  const [usesChores, setUsesChores] = useState(
+    settings?.enabled_modules ? settings.enabled_modules.includes("chores") : true
+  );
+  const [usesMeetings, setUsesMeetings] = useState(
+    settings?.enabled_modules ? settings.enabled_modules.includes("meetings") : true
+  );
+  const [usesUa, setUsesUa] = useState(
+    settings?.enabled_modules ? settings.enabled_modules.includes("ua") : false
+  );
 
   const [fullApplication, setFullApplication] = useState(settings?.require_application ?? true);
   const [intakeSections, setIntakeSections] = useState(() =>
     normalizeIntakeSections(settings?.intake_sections)
   );
 
-  const [rulesChoice, setRulesChoice] = useState<"generic" | "custom">("generic");
-  const [rulesText, setRulesText] = useState("");
+  const [rulesChoice, setRulesChoice] = useState<"generic" | "custom">(settings?.rules_text ? "custom" : "generic");
+  const [rulesText, setRulesText] = useState(settings?.rules_text ?? "");
 
   const [useAgreement, setUseAgreement] = useState(settings?.require_commitment ?? true);
   const [directorName, setDirectorName] = useState(settings?.director_name ?? "");
@@ -114,8 +121,14 @@ export function SetupWizard({
     (settings?.commitment_terms as { duration_days?: number } | null)?.duration_days ?? 180
   );
 
-  const [meetingCount, setMeetingCount] = useState<string>("");
-  const [checkinDay, setCheckinDay] = useState<number>(1);
+  const [meetingCount, setMeetingCount] = useState<string>(() => {
+    const raw = settings?.check_in_config as { weekly_meeting_requirement?: unknown } | null | undefined;
+    return typeof raw?.weekly_meeting_requirement === "number" ? String(raw.weekly_meeting_requirement) : "";
+  });
+  const [checkinDay, setCheckinDay] = useState<number>(() => {
+    const scheds = settings?.check_in_schedules as { day_of_month?: number }[] | undefined;
+    return scheds?.[0]?.day_of_month ?? 1;
+  });
 
   const [frequency, setFrequency] = useState<PaymentFrequencyOption>(
     paymentConfig?.payment_frequency ?? "weekly"
@@ -199,17 +212,16 @@ export function SetupWizard({
       return;
     }
     startTransition(async () => {
+      const newIds: string[] = [];
       for (const houseName of toCreate) {
-        const fd = new FormData();
-        fd.set("name", houseName);
-        fd.set("address", "");
-        fd.set("phone", "");
-        const r = await createHouse(undefined, fd);
-        if (r?.error) {
+        const r = await createHouseInSetup(houseName);
+        if (!r.ok) {
           setError(`Couldn't add ${houseName}: ${r.error}`);
           return;
         }
+        newIds.push(r.id);
       }
+      setHouseIds((prev) => [...prev, ...newIds]);
       setHousesCreated(true);
       advance();
     });
@@ -277,6 +289,16 @@ export function SetupWizard({
 
   function submitCheckins() {
     const count = meetingCount.trim() ? Number(meetingCount) : null;
+    const existing = (settings?.check_in_schedules as unknown[] | undefined) ?? [];
+    if (existing.length > 0) {
+      // Workspace already has schedules — the wizard never rewrites
+      // operator-customized cadences; it only fills the meeting count.
+      saveStep(
+        { check_in_config: { weekly_meeting_requirement: count } },
+        advance
+      );
+      return;
+    }
     saveStep(
       {
         check_in_config: { weekly_meeting_requirement: count },
@@ -284,12 +306,14 @@ export function SetupWizard({
           {
             id: `sched-${Date.now()}`,
             label: "Monthly check-in",
-            house_ids: [],
+            house_ids: houseIds,
             frequency: "monthly",
             day_of_month: checkinDay,
             enabled: true,
           },
         ],
+        // note: wizard owns the whole schedules list; re-entry rebuilds
+        // a single all-houses schedule from current state
       },
       advance
     );
