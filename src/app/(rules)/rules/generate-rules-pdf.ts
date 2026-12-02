@@ -150,8 +150,15 @@ export async function generateRulesAcknowledgmentPdf(
 
   // ─── Render all slides content ───
   for (const slide of slides) {
-    // Skip the title slide (first one, already handled)
-    if (slide.title === "House Rules & Consequences") continue;
+    // Skip the deck's pure title slide (already rendered above). Only
+    // skip when it carries no content — a workspace-authored slide may
+    // reuse the title while holding actual rules.
+    const isPureTitleSlide =
+      slide.title === "House Rules & Consequences" &&
+      !slide.items?.length &&
+      !slide.bullets?.length &&
+      !slide.warning;
+    if (isPureTitleSlide) continue;
 
     drawSectionHeading(slide.title);
 
@@ -195,7 +202,6 @@ export async function generateRulesAcknowledgmentPdf(
   drawBullet("I have read and understand all house rules and consequences");
   drawBullet("I agree to abide by all rules during my stay");
   drawBullet("Violation of rules may result in loss of privileges or discharge");
-  drawBullet("Relapse, physical violence, stealing, or tampering with cameras will result in immediate discharge");
   y -= 20;
 
   // Resident name

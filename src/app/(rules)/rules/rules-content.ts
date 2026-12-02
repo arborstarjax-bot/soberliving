@@ -225,6 +225,26 @@ export function normalizeRulesSlides(input: unknown): RulesSlide[] | null {
   return slides.length > 0 ? slides : null;
 }
 
+/**
+ * Slide text is rendered via dangerouslySetInnerHTML. Operator-authored
+ * decks legitimately need inline formatting (the seeded legacy deck uses
+ * <strong>, <em>, <br>), but a workspace admin must not be able to plant
+ * scripts or event handlers in pages residents load. Sanitize by
+ * escaping everything, then restoring exactly the allowlisted formatting
+ * tags — attributes never survive, so no handlers or scripts can.
+ */
+function sanitizeSlideHtml(text: string): string {
+  let out = escapeHtml(text);
+  for (const tag of ["strong", "em", "br"]) {
+    out = out
+      .replaceAll(`&lt;${tag}&gt;`, `<${tag}>`)
+      .replaceAll(`&lt;/${tag}&gt;`, `</${tag}>`)
+      .replaceAll(`&lt;${tag}/&gt;`, `<${tag}/>`)
+      .replaceAll(`&lt;${tag} /&gt;`, `<${tag} />`);
+  }
+  return out;
+}
+
 function substituteHouseName(text: string, safeName: string): string {
   return (
     text
@@ -263,10 +283,14 @@ export function buildRulesSlides(
   const applySub = (deck: RulesSlide[]): RulesSlide[] =>
     deck.map((sl) => ({
       ...sl,
-      note: sl.note ? sub(sl.note) : undefined,
-      warning: sl.warning ? sub(sl.warning) : undefined,
-      items: sl.items?.map((it) => ({ ...it, text: sub(it.text) })),
-      bullets: sl.bullets?.map(sub),
+      title: sanitizeSlideHtml(sl.title),
+      note: sl.note ? sub(sanitizeSlideHtml(sl.note)) : undefined,
+      warning: sl.warning ? sub(sanitizeSlideHtml(sl.warning)) : undefined,
+      items: sl.items?.map((it) => ({
+        ...it,
+        text: sub(sanitizeSlideHtml(it.text)),
+      })),
+      bullets: sl.bullets?.map((b) => sub(sanitizeSlideHtml(b))),
     }));
 
   const customSlides = normalizeRulesSlides(rulesSlides);

@@ -89,6 +89,36 @@ describe("buildRulesSlides", () => {
     expect(JSON.stringify(slides)).not.toContain("{house}");
   });
 
+  it("strips scripts and event handlers from operator-authored decks", () => {
+    const slides = buildRulesSlides("H", null, [
+      {
+        title: "T",
+        items: [
+          {
+            text: 'clean <strong>bold</strong> <script>alert(1)</script> <em onclick="x()">em</em> <img src=x onerror="y()">',
+          },
+        ],
+      },
+    ]);
+    const text = slides[0].items?.[0].text ?? "";
+    expect(text).toContain("<strong>bold</strong>");
+    // tags carrying attributes are not restored — the attribute keeps
+    // the escaped form from matching the bare allowlisted tag
+    expect(text).not.toContain("<em ");
+    expect(text).not.toContain("<script>");
+    expect(text).not.toContain("</script>");
+    expect(text).not.toContain("<img");
+    // escaped remnants are inert text
+    expect(text).toContain("&lt;script&gt;");
+  });
+
+  it("preserves br tags used by legacy warning text", () => {
+    const slides = buildRulesSlides("H", null, [
+      { title: "T", warning: "one<br/><br/>two" },
+    ]);
+    expect(slides[0].warning).toBe("one<br/><br/>two");
+  });
+
   it("exposes a default deck free of operator-specific policy", () => {
     const raw = JSON.stringify(RULES_SLIDES);
     for (const banned of [
