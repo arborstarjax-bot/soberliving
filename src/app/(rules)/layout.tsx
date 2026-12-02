@@ -1,5 +1,6 @@
 import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
 export default async function RulesLayout({
   children,
@@ -16,6 +17,10 @@ export default async function RulesLayout({
 
   if (!user.intake_completed) {
     redirect("/intake");
+  }
+
+  if (await hasPendingIntakeAcknowledgments(user.id, user.workspace_id)) {
+    redirect("/checklist");
   }
 
   if (user.rules_acknowledged) {

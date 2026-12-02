@@ -1,5 +1,6 @@
 import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
 export default async function CommitmentLayout({
   children,
@@ -17,6 +18,13 @@ export default async function CommitmentLayout({
   // Only residents who completed intake but haven't signed commitment should be here
   if (user.role === "resident" && !user.intake_completed) {
     redirect("/intake");
+  }
+
+  if (
+    user.role === "resident" &&
+    (await hasPendingIntakeAcknowledgments(user.id, user.workspace_id))
+  ) {
+    redirect("/checklist");
   }
 
   // If already signed AND there's no pending amendment awaiting this

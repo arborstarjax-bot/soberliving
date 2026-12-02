@@ -24,8 +24,21 @@ export default async function IntakeChecklistPage() {
     .eq("document_type", "vault")
     .eq("requires_intake_ack", true);
 
-  // Nothing configured → straight to rules
-  if (!rules.length && !(ackDocs ?? []).length) {
+  const docIds = (ackDocs ?? []).map((d) => d.id);
+  const { data: existingAcks } = docIds.length
+    ? await admin
+        .from("document_acknowledgments")
+        .select("document_id")
+        .eq("user_id", user.id)
+        .in("document_id", docIds)
+    : { data: [] };
+  const acknowledged = new Set(
+    (existingAcks ?? []).map((a) => a.document_id as string)
+  );
+  const pendingAckDocs = (ackDocs ?? []).filter((d) => !acknowledged.has(d.id));
+
+  // Nothing configured or outstanding → continue onboarding.
+  if (!rules.length && !pendingAckDocs.length) {
     redirect("/dashboard");
   }
 
@@ -33,7 +46,7 @@ export default async function IntakeChecklistPage() {
     <ChecklistView
       rules={ws.require_rule_checkoff ? rules : []}
       rulesDocId={ws.rules_document_id}
-      ackDocs={ackDocs ?? []}
+      ackDocs={pendingAckDocs}
     />
   );
 }
