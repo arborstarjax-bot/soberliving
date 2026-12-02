@@ -286,7 +286,7 @@ export function SetupWizard({
             label: "Monthly check-in",
             house_ids: [],
             frequency: "monthly",
-            day_of_month: 1,
+            day_of_month: checkinDay,
             enabled: true,
           },
         ],
