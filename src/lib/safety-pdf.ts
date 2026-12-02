@@ -104,7 +104,7 @@ export async function generateSafetyAssessmentPdf(
   drawText("Self — Safety Assessment", marginLeft, y, { size: 16, bold: true });
   y -= 22;
   drawText(
-    "It is the policy of A Endless Summer House to conduct regular self-safety",
+    `It is the policy of ${input.houseName} to conduct regular self-safety`,
     marginLeft,
     y,
     { size: 9, color: [0.3, 0.3, 0.3] }

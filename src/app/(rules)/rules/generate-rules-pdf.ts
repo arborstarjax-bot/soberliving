@@ -24,7 +24,7 @@ export async function generateRulesAcknowledgmentPdf(
   // Standard fonts only encode WinAnsi (≤ U+00FF); a non-WinAnsi
   // character would throw at draw time and block signing.
   const toWinAnsi = (s: string) => s.replace(/[^ -ÿ]/g, "?");
-  const houseName = toWinAnsi(opts.houseName ?? "JSL Sober Living Residences");
+  const houseName = toWinAnsi(opts.houseName ?? "Sober Living");
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.TimesRoman);
   const boldFont = await pdf.embedFont(StandardFonts.TimesRomanBold);

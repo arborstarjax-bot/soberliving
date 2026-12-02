@@ -43,7 +43,7 @@ export async function generateCheckInPdf(
   };
 
   // Header
-  drawText("JSL RESIDENT MONTHLY CHECK-IN", 150, y, 16, true);
+  drawText("RESIDENT MONTHLY CHECK-IN", 160, y, 16, true);
   y -= 30;
 
   // Prefill section
@@ -115,7 +115,7 @@ export async function generateCheckInPdf(
 
   // Q8: Feeling about JSL
   drawText(
-    "8. How are you feeling about being a resident at JSL?",
+    "8. How are you feeling about being a resident here?",
     50,
     y,
     10,

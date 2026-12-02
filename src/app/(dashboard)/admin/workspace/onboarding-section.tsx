@@ -703,7 +703,7 @@ export function OnboardingSection({
               value={directorName}
               onChange={(e) => setDirectorName(e.target.value)}
               className="mt-2 flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-              placeholder="e.g. James Kerr"
+              placeholder="e.g. Jordan Smith"
             />
           </div>
           <Button
