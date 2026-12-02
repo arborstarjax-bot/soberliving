@@ -239,7 +239,7 @@ export async function ResidentsTabsSection({
     deniedAt: string | null;
   }> = [];
 
-  if (isStaff && adminClient) {
+  if (isAdmin && adminClient) {
     type IntakeUser = {
       id: string;
       full_name: string;
@@ -414,7 +414,7 @@ export async function ResidentsTabsSection({
     houseName: string | null;
   }> = [];
 
-  if (isStaff && adminClient) {
+  if (isAdmin && adminClient) {
     let resentUsersQuery = adminClient
       .from("users")
       .select("id, full_name, email, intake_completed, application_resent")
