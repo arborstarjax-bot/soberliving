@@ -283,7 +283,6 @@ export function buildRulesSlides(
   const applySub = (deck: RulesSlide[]): RulesSlide[] =>
     deck.map((sl) => ({
       ...sl,
-      title: sanitizeSlideHtml(sl.title),
       note: sl.note ? sub(sanitizeSlideHtml(sl.note)) : undefined,
       warning: sl.warning ? sub(sanitizeSlideHtml(sl.warning)) : undefined,
       items: sl.items?.map((it) => ({
