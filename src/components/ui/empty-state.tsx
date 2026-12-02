@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Inbox, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -5,11 +6,15 @@ export function EmptyState({
   icon: Icon = Inbox,
   title,
   description,
+  actionLabel,
+  actionHref,
   className,
 }: {
   icon?: LucideIcon;
   title: string;
   description?: string;
+  actionLabel?: string;
+  actionHref?: string;
   className?: string;
 }) {
   return (
@@ -23,6 +28,14 @@ export function EmptyState({
       <p className="text-sm font-medium text-muted-foreground">{title}</p>
       {description && (
         <p className="max-w-xs text-xs text-muted-foreground/80">{description}</p>
+      )}
+      {actionLabel && actionHref && (
+        <Link
+          href={actionHref}
+          className="mt-2 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        >
+          {actionLabel}
+        </Link>
       )}
     </div>
   );

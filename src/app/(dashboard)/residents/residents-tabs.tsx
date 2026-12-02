@@ -188,6 +188,7 @@ interface ResidentsTabsProps {
   intakeSections: IntakeSectionsConfig;
   intakeStandardForms: IntakeStandardFormsConfig;
   paymentDefaults?: import("@/lib/types").WorkspacePaymentConfig | null;
+  initialTab?: string | null;
   resentApplications?: ResentApplication[];
 }
 
@@ -209,9 +210,13 @@ export function ResidentsTabs({
   intakeSections,
   intakeStandardForms,
   paymentDefaults = null,
+  initialTab = null,
   resentApplications = [],
 }: ResidentsTabsProps) {
-  const [topTab, setTopTab] = useState<string>("residents");
+  const [topTab, setTopTab] = useState<string>(() => {
+    const valid = ["residents", "intake", "checkins", "applications", "archive"];
+    return initialTab && valid.includes(initialTab) ? initialTab : "residents";
+  });
   const [intakeSubTab, setIntakeSubTab] = useState<"pending" | "denied">(
     "pending"
   );

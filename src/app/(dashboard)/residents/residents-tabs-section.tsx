@@ -27,9 +27,11 @@ import { getWorkspace, getWorkspaceSettings, getWorkspacePaymentConfig } from "@
 export async function ResidentsTabsSection({
   user,
   searchQuery = "",
+  initialTab = null,
 }: {
   user: SessionUser;
   searchQuery?: string;
+  initialTab?: string | null;
 }) {
   const supabase = await createClient();
   const houseFilter = getAccessibleHouseFilter(user);
@@ -500,6 +502,7 @@ export async function ResidentsTabsSection({
 
   return (
     <ResidentsTabs
+      initialTab={initialTab}
       paymentDefaults={paymentConfig}
       houses={houses ?? []}
       residents={normalizedResidents}

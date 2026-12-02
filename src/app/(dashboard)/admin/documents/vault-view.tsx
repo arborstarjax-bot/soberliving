@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FolderLock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   uploadVaultDocument,
@@ -97,6 +99,13 @@ export function VaultView({ docs }: { docs: VaultDoc[] }) {
 
       <Card>
         <CardContent className="pt-6">
+          {docs.length === 0 ? (
+            <EmptyState
+              icon={FolderLock}
+              title="No documents yet"
+              description="Upload policies, leases, and forms your houses need. Documents can require resident acknowledgment during intake."
+            />
+          ) : (
           <Table>
             <TableHeader>
               <TableRow>
@@ -107,13 +116,7 @@ export function VaultView({ docs }: { docs: VaultDoc[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {docs.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground">
-                    No documents yet.
-                  </TableCell>
-                </TableRow>
-              )}
+
               {docs.map((d) => (
                 <TableRow key={d.id}>
                   <TableCell className="font-medium">
@@ -169,6 +172,7 @@ export function VaultView({ docs }: { docs: VaultDoc[] }) {
               ))}
             </TableBody>
           </Table>
+          )}
         </CardContent>
       </Card>
 

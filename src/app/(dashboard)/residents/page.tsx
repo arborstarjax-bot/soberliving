@@ -22,11 +22,11 @@ import { ResidentsSearch } from "./residents-search";
 export default async function ResidentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; tab?: string }>;
 }) {
   const user = await requireAuth();
   const isStaff = user.role === "admin" || user.role === "manager";
-  const { q } = await searchParams;
+  const { q, tab } = await searchParams;
   const query = (q ?? "").trim();
 
   return (
@@ -36,7 +36,7 @@ export default async function ResidentsPage({
           <h1 className="text-2xl font-bold">Residents</h1>
           <Suspense
             fallback={
-              <p className="text-muted-foreground">&nbsp;</p>
+              <p className="text-muted-foreground">Loading residents…</p>
             }
           >
             <ActiveCountLine user={user} />
@@ -54,7 +54,7 @@ export default async function ResidentsPage({
       <Suspense
         fallback={<ListSkeleton rows={6} rowClassName="h-20 w-full" />}
       >
-        <ResidentsTabsSection user={user} searchQuery={query} />
+        <ResidentsTabsSection user={user} searchQuery={query} initialTab={tab ?? null} />
       </Suspense>
     </div>
   );
