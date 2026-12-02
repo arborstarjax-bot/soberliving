@@ -20,7 +20,7 @@ import { ResendApplicationButton } from "./resend-application-button";
 import { SignOffResendButton } from "./signoff-resend-button";
 import { SendCheckInDialog } from "./check-ins/send-checkin-dialog";
 import { CheckInList } from "./check-ins/checkin-list";
-import { formatDateOnly } from "@/lib/timezone";
+import { formatDateOnly, getRenderTimezone } from "@/lib/timezone";
 import type {
   IntakeSectionsConfig,
   IntakeStandardFormsConfig,
@@ -652,7 +652,7 @@ export function ResidentsTabs({
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
                           Invited{" "}
-                          {new Date(user.createdAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })} ·
+                          {new Date(user.createdAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })} ·
                           Account created — hasn&apos;t started the intake form
                           yet.
                         </p>
@@ -698,7 +698,7 @@ export function ResidentsTabs({
                         {user.lastUpdatedAt && (
                           <p className="text-xs text-muted-foreground mt-1">
                             Last updated{" "}
-                            {new Date(user.lastUpdatedAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+                            {new Date(user.lastUpdatedAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
                           </p>
                         )}
                       </div>
@@ -866,7 +866,7 @@ export function ResidentsTabs({
                         {user.deniedAt && (
                           <p className="text-xs text-muted-foreground mt-1">
                             Denied{" "}
-                            {new Date(user.deniedAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+                            {new Date(user.deniedAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
                           </p>
                         )}
                         {user.denialReason?.trim() && (

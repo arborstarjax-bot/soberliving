@@ -18,6 +18,7 @@ import {
   eventTypesForCategory,
   allMappedEventTypes,
 } from "./categories";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 interface ActivityLogRow {
   id: string;
@@ -76,6 +77,7 @@ export async function ActivityListSection({
   activeTab,
   searchParams,
 }: ActivityListSectionProps) {
+  const tz = await getUserWorkspaceTimezone();
   const supabase = await createClient();
   const houseFilter = getAccessibleHouseFilter(user);
   const cursor = parseCursor(searchParams.c);
@@ -208,7 +210,7 @@ export async function ActivityListSection({
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                     <span>
                       {new Date(log.created_at).toLocaleString("en-US", {
-                        timeZone: "America/New_York",
+                        timeZone: tz,
                       })}
                     </span>
                     {log.house?.name && (

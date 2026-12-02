@@ -24,6 +24,27 @@ export const DEFAULT_TIMEZONE = "America/New_York";
 export const APP_TIMEZONE = DEFAULT_TIMEZONE;
 
 /**
+ * Render-time timezone for client components.
+ *
+ * The dashboard layout syncs the workspace's configured timezone into
+ * this module-level slot once per browser session via <TimezoneSync>.
+ * Client components rendering timestamps use `getRenderTimezone()` so
+ * times display in the operator's own timezone instead of the Eastern
+ * fallback. This is display-only convenience state — business logic
+ * must keep using explicit house/workspace timezones (concurrent
+ * server requests make module state meaningless on the server).
+ */
+let renderTimezone: string | null = null;
+
+export function setRenderTimezone(tz: string | null | undefined): void {
+  if (tz) renderTimezone = tz;
+}
+
+export function getRenderTimezone(): string {
+  return renderTimezone ?? APP_TIMEZONE;
+}
+
+/**
  * Formats a Date or ISO timestamp in the app's Eastern timezone.
  * Pass Intl.DateTimeFormatOptions to customize; `timeZone` is always
  * forced to APP_TIMEZONE and cannot be overridden.
@@ -34,12 +55,16 @@ export function formatInAppTz(
     month: "short",
     day: "numeric",
     year: "numeric",
-  }
+  },
+  timezone?: string
 ): string {
   if (value === null || value === undefined) return "";
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-US", { ...options, timeZone: APP_TIMEZONE });
+  return d.toLocaleString("en-US", {
+    ...options,
+    timeZone: timezone ?? getRenderTimezone(),
+  });
 }
 
 /**

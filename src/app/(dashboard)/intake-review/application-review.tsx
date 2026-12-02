@@ -11,6 +11,7 @@ import type {
   IntakeSectionsConfig,
   IntakeStandardFormsConfig,
 } from "@/lib/intake-config";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface House {
   id: string;
@@ -263,12 +264,12 @@ function ApplicantSummary({
       </p>
       {submittedAt && (
         <p className="text-xs text-muted-foreground mt-1">
-          Submitted {new Date(submittedAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+          Submitted {new Date(submittedAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
         </p>
       )}
       {staffSignedOffAt && (
         <p className="text-xs text-muted-foreground">
-          Staff signed off {new Date(staffSignedOffAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+          Staff signed off {new Date(staffSignedOffAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
         </p>
       )}
     </div>
@@ -338,7 +339,7 @@ function ReviewPacket({
           {email ? ` • ${email}` : ""}
           {phone ? ` • ${phone}` : ""}
           {submittedAt
-            ? ` • Submitted ${new Date(submittedAt).toLocaleDateString("en-US", { timeZone: "America/New_York" })}`
+            ? ` • Submitted ${new Date(submittedAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}`
             : ""}
         </p>
       </header>

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp, CheckCircle, Clock, Printer } from "lucide-react";
 import { generateCheckInBatchPdf } from "./generate-checkin-pdf";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface CheckInResponseSummary {
   id: string;
@@ -91,7 +92,7 @@ export function CheckInList({ batches, facilityName = "Sober Living" }: CheckInL
                   </CardTitle>
                   <p className="text-sm text-muted-foreground mt-1">
                     Sent by {batch.createdBy} on{" "}
-                    {new Date(batch.createdAt).toLocaleDateString("en-US", { timeZone: "America/New_York",
+                    {new Date(batch.createdAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone(),
                       month: "short",
                       day: "numeric",
                       year: "numeric",
@@ -168,7 +169,7 @@ function ResponseRow({
         <div className="flex items-center gap-2">
           {isCompleted && response.completedAt && (
             <span className="text-xs text-muted-foreground">
-              {new Date(response.completedAt).toLocaleDateString("en-US", { timeZone: "America/New_York",
+              {new Date(response.completedAt).toLocaleDateString("en-US", { timeZone: getRenderTimezone(),
                 month: "short",
                 day: "numeric",
               })}

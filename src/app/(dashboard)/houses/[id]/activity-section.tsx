@@ -1,10 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 /**
  * Activity tab body — 20 most recent activity_log rows for this
  * house. Only mounted when `tab=activity`.
  */
 export async function ActivitySection({ houseId }: { houseId: string }) {
+  const tz = await getUserWorkspaceTimezone();
   const supabase = await createClient();
   const { data: activity } = await supabase
     .from("activity_log")
@@ -32,7 +34,7 @@ export async function ActivitySection({ houseId }: { houseId: string }) {
             <p>{entry.description as string}</p>
             <p className="text-xs text-muted-foreground">
               {new Date(entry.created_at as string).toLocaleString("en-US", {
-                timeZone: "America/New_York",
+                timeZone: tz,
               })}
             </p>
           </div>

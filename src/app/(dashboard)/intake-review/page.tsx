@@ -16,6 +16,7 @@ import {
   normalizeIntakeSections,
   normalizeIntakeStandardForms,
 } from "@/lib/intake-config";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 type Tab = "pending" | "approved" | "denied";
 
@@ -222,6 +223,8 @@ export default async function IntakeReviewPage({
     checkedByUser.set(c.user_id, list);
   }
 
+  const tz = await getUserWorkspaceTimezone();
+
   return (
     <div className="space-y-6">
       <div>
@@ -418,10 +421,10 @@ export default async function IntakeReviewPage({
                       <p className="text-sm text-muted-foreground">
                         {user.email}
                         {intake?.completed_at
-                          ? ` • Applied ${new Date(intake.completed_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}`
+                          ? ` • Applied ${new Date(intake.completed_at).toLocaleDateString("en-US", { timeZone: tz })}`
                           : ""}
                         {u.denied_at
-                          ? ` • Denied ${new Date(u.denied_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}`
+                          ? ` • Denied ${new Date(u.denied_at).toLocaleDateString("en-US", { timeZone: tz })}`
                           : ""}
                       </p>
                       {u.denial_reason?.trim() && (

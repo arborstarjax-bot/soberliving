@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ShieldAlert, AlertTriangle } from "lucide-react";
 import { LiftRestrictionButton, DeleteRestrictionButton } from "./lift-restriction-button";
 import { EditRestrictionDialog } from "./edit-restriction-dialog";
-import { formatDateOnly } from "@/lib/timezone";
+import { formatDateOnly, getRenderTimezone } from "@/lib/timezone";
 
 const RESTRICTION_TYPE_LABELS: Record<string, string> = {
   no_leave: "No Leave",
@@ -227,7 +227,7 @@ export function DisciplineTabs({
                             <span className="text-xs text-muted-foreground">
                               {r.end_date
                                 ? `Expired ${formatDateOnly(r.end_date)}`
-                                : `Lifted ${new Date(r.updated_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}`}
+                                : `Lifted ${new Date(r.updated_at).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}`}
                             </span>
                             {isStaff && <DeleteRestrictionButton restrictionId={r.id} />}
                           </div>

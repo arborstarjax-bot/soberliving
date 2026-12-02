@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SignOutButton } from "./sign-out-button";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 /**
  * Standalone page shown to users whose `account_status === 'rejected'`.
@@ -37,6 +38,8 @@ export default async function ApplicationDeniedPage() {
     denied_at: string | null;
   };
 
+  const tz = await getUserWorkspaceTimezone();
+
   return (
     <div className="min-h-screen bg-muted/20 flex items-center justify-center p-4">
       <Card className="w-full max-w-lg">
@@ -59,7 +62,7 @@ export default async function ApplicationDeniedPage() {
             {p.denied_at && (
               <p className="text-xs text-muted-foreground mt-2">
                 Decision recorded{" "}
-                {new Date(p.denied_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}.
+                {new Date(p.denied_at).toLocaleDateString("en-US", { timeZone: tz })}.
               </p>
             )}
           </div>

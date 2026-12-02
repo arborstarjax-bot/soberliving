@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { editWarning, deleteWarning } from "./warning-actions";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface Warning {
   id: string;
@@ -126,7 +127,7 @@ export function WarningsList({ warnings, canEdit = false }: Props) {
                   )}
                   <p className="text-[11px] text-muted-foreground">
                     Issued by {w.issuer_name} on{" "}
-                    {new Date(w.created_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+                    {new Date(w.created_at).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
                   </p>
                 </div>
                 {canEdit && (

@@ -216,3 +216,18 @@ export async function getResidentHouseId(
     .maybeSingle();
   return (data?.house_id as string | null) ?? null;
 }
+
+/**
+ * Timezone for server-rendered timestamps: the current user's
+ * workspace timezone, falling back to the app default. Cached per
+ * request — safe to call in multiple server components on one page.
+ */
+export const getUserWorkspaceTimezone = cache(
+  async (): Promise<string> => {
+    const { requireAuth } = await import("@/lib/auth");
+    const user = await requireAuth();
+    if (!user.workspace_id) return DEFAULT_TIMEZONE;
+    const settings = await getWorkspaceSettings(user.workspace_id);
+    return settings?.timezone ?? DEFAULT_TIMEZONE;
+  }
+);

@@ -24,7 +24,7 @@ import {
   createRestriction,
   uploadDemeritPhoto,
 } from "./actions";
-import { getHouseToday } from "@/lib/timezone";
+import { getHouseToday, getRenderTimezone } from "@/lib/timezone";
 
 const MAX_BOXES = 10;
 
@@ -243,7 +243,7 @@ export function DemeritMatrix({ houses, residents, demerits, userRole }: Props) 
                 )}
               </div>
               <p className="text-xs text-muted-foreground">
-                Issued: {new Date(editingDemerit.created_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+                Issued: {new Date(editingDemerit.created_at).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
               </p>
 
               {isStaff ? (

@@ -30,6 +30,7 @@ import {
 } from "./actions";
 import type { UserRole } from "@/lib/types";
 import { sobrietyAvatarTier } from "@/components/sobriety-chip";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface Comment {
   id: string;
@@ -135,7 +136,7 @@ function timeAgo(dateStr: string) {
   if (diffMins < 60) return `${diffMins}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString(undefined, { timeZone: "America/New_York",
+  return date.toLocaleDateString(undefined, { timeZone: getRenderTimezone(),
     month: "short",
     day: "numeric",
     year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,

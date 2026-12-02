@@ -7,6 +7,7 @@ import { RecordUpcomingRentDialog } from "@/app/(dashboard)/payments/record-upco
 import { dayOfMonthLocal } from "@/lib/local-date";
 import type { PaymentTerms, PendingAmendment } from "./types";
 import { formatMoney } from "./helpers";
+import { getRenderTimezone } from "@/lib/timezone";
 
 // Shown when the resident has no open charges on the books — the next
 // rent cycle hasn't arrived yet, so there's no row to render. We
@@ -102,12 +103,12 @@ export function VirtualNextDueCard({
           <div className="flex items-center gap-2">
             <Calendar className="h-3.5 w-3.5" />
             <span>
-              Due {dueDate.toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+              Due {dueDate.toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
             </span>
           </div>
           <span className="pl-5 text-[11px]">
             Covers cycle starting{" "}
-            {anchor.toLocaleDateString("en-US", { timeZone: "America/New_York" })}
+            {anchor.toLocaleDateString("en-US", { timeZone: getRenderTimezone() })}
           </span>
         </div>
         {canRecordPayment && !projection && (

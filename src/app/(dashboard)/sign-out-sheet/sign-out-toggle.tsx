@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { LogOut, LogIn, MapPin, Clock } from "lucide-react";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface OpenSignOut {
   id: string;
@@ -75,7 +76,7 @@ export function SignOutToggle({ residentId, residentName, openSignOut }: Props) 
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-white/80">
               <Clock className="h-3 w-3 shrink-0" />
-              Since {new Date(openSignOut.time_out).toLocaleString(undefined, { timeZone: "America/New_York",
+              Since {new Date(openSignOut.time_out).toLocaleString(undefined, { timeZone: getRenderTimezone(),
                 weekday: "short",
                 hour: "numeric",
                 minute: "2-digit",

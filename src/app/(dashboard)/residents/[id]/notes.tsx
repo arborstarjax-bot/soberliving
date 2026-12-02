@@ -5,6 +5,7 @@ import { createNote } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { UserRole } from "@/lib/types";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface Note {
   id: string;
@@ -50,7 +51,7 @@ export function ResidentNotes({ residentId, notes, userRole }: Props) {
               <p className="text-sm whitespace-pre-wrap">{note.content}</p>
               <p className="text-xs text-muted-foreground mt-2">
                 {note.author?.full_name ?? "Unknown"} ·{" "}
-                {new Date(note.created_at).toLocaleString("en-US", { timeZone: "America/New_York" })}
+                {new Date(note.created_at).toLocaleString("en-US", { timeZone: getRenderTimezone() })}
               </p>
             </div>
           ))}

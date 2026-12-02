@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SignaturePad } from "@/components/signature-pad";
 import { signCommitment } from "./actions";
-import { formatDateOnly } from "@/lib/timezone";
+import { formatDateOnly, getRenderTimezone } from "@/lib/timezone";
 import {
   durationPhrase,
   type CommitmentTerms,
@@ -524,14 +524,14 @@ export function CommitmentSigningForm({
     };
 
     const today = new Date().toLocaleDateString("en-US", {
-      timeZone: "America/New_York",
+      timeZone: getRenderTimezone(),
       month: "numeric",
       day: "numeric",
       year: "numeric",
     });
     const staffDate = staffSignedAt
       ? new Date(staffSignedAt).toLocaleDateString("en-US", {
-          timeZone: "America/New_York",
+          timeZone: getRenderTimezone(),
           month: "numeric",
           day: "numeric",
           year: "numeric",
@@ -641,11 +641,11 @@ export function CommitmentSigningForm({
   // page 2 (weekly vs monthly) — driven off payment_frequency.
 
   const todayLabel = new Date().toLocaleDateString("en-US", {
-    timeZone: "America/New_York",
+    timeZone: getRenderTimezone(),
   });
   const staffSignedLabel = staffSignedAt
     ? new Date(staffSignedAt).toLocaleDateString("en-US", {
-        timeZone: "America/New_York",
+        timeZone: getRenderTimezone(),
       })
     : "";
 
