@@ -13,6 +13,9 @@ const CATEGORIES = [
   { value: "feedback", label: "Send feedback", icon: MessageSquare },
 ] as const;
 
+const supportEmail =
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "arborstarjax@gmail.com";
+
 export function SupportForm() {
   const [state, action, pending] = useActionState(submitBugReport, undefined);
   const [category, setCategory] = useState("bug");
@@ -106,10 +109,10 @@ export function SupportForm() {
           <p className="text-xs text-center text-muted-foreground">
             Emails go straight to the operator inbox. You can also{" "}
             <a
-              href="mailto:arborstarjax@gmail.com?subject=Sober%20Living%20support"
+              href={`mailto:${supportEmail}?subject=Sober%20Living%20support`}
               className="underline underline-offset-2"
             >
-              write to arborstarjax@gmail.com
+              write to {supportEmail}
             </a>{" "}
             directly.
           </p>

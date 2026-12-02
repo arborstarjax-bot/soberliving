@@ -165,7 +165,7 @@ export async function generateCheckInBatchPdf(
     drawText(`4. Call sponsor frequency: ${get(fd, "call_sponsor_frequency")}`, MARGIN + 10, { size: 9 });
     drawText(`5. Current step: ${fd.current_step ? `Step ${get(fd, "current_step")}` : "—"}`, MARGIN + 10, { size: 9 });
     drawText(`6. Work rating: ${get(fd, "work_rating")}/10`, MARGIN + 10, { size: 9 });
-    drawText(`7. JSL feeling rating: ${get(fd, "jsl_feeling_rating")}/10`, MARGIN + 10, { size: 9 });
+    drawText(`7. House feeling rating: ${get(fd, "jsl_feeling_rating")}/10`, MARGIN + 10, { size: 9 });
     drawText(`8. Spiritual growth: ${spiritualItems}`, MARGIN + 10, { size: 9 });
 
     if (fd.questions_concerns) {

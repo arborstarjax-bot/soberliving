@@ -12,7 +12,9 @@ const bugReportSchema = z.object({
 
 // App-store support channel: every logged-in user can file a bug /
 // help request / feedback. Delivered to the operator inbox via Resend.
-const SUPPORT_INBOX = "arborstarjax@gmail.com";
+// Configured per-deployment; falls back to the original operator inbox.
+const SUPPORT_INBOX =
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "arborstarjax@gmail.com";
 
 export async function submitBugReport(
   _prev: ActionResult | undefined,
