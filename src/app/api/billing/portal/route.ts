@@ -26,7 +26,7 @@ export async function POST() {
   const origin = await getAppOrigin();
   const session = await stripe.billingPortal.sessions.create({
     customer: ws.stripe_customer_id,
-    return_url: `${origin}/admin/workspace?tab=billing`,
+    return_url: `${origin}/admin/workspace?section=billing`,
   });
   return NextResponse.json({ url: session.url });
 }

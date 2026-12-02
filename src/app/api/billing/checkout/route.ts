@@ -62,8 +62,8 @@ export async function POST(req: NextRequest) {
       trial_period_days: 14,
       metadata: { workspace_id: ws.id, tier },
     },
-    success_url: `${origin}/admin/workspace?tab=billing&checkout=success`,
-    cancel_url: `${origin}/admin/workspace?tab=billing`,
+    success_url: `${origin}/admin/workspace?section=billing&checkout=success`,
+    cancel_url: `${origin}/admin/workspace?section=billing`,
     metadata: { workspace_id: ws.id, tier },
   });
 

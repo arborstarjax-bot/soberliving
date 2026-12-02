@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import {
@@ -7,20 +8,21 @@ import {
   getWorkspaceMembers,
 } from "@/lib/workspace";
 import { createAdminClient } from "@/lib/supabase/server";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { GeneralSection } from "./general-section";
-import { OnboardingSection } from "./onboarding-section";
 import { PaymentConfigSection } from "./payment-config-section";
 import { CurfewSection } from "./curfew-section";
 import { MembersSection } from "./members-section";
 import { BillingSection } from "./billing-section";
 import { DeleteWorkspaceCard } from "./delete-workspace-card";
+import { TimezoneCard } from "./timezone-card";
+import { SettingsShell, type SettingsSectionDef } from "./settings-shell";
+import { IntakeSection } from "./sections/intake-section";
+import { RulesContractSection } from "./sections/rules-contract-section";
+import { CheckInsSection } from "./sections/checkins-section";
+import { OperationsSection } from "./sections/operations-section";
+import { ModulesSection } from "./sections/modules-section";
 
-export default async function WorkspaceSettingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function WorkspaceSettingsPage() {
   const user = await requireRole("admin");
 
   if (!user.workspace_id) {
@@ -38,14 +40,7 @@ export default async function WorkspaceSettingsPage({
 
   if (!workspace) redirect("/admin");
 
-  const params = await searchParams;
-  const defaultTab =
-    typeof params.tab === "string" &&
-    ["general", "onboarding", "payments", "curfews", "members", "billing"].includes(params.tab)
-      ? params.tab
-      : "general";
-
-  // Fetch houses for curfew config
+  // Fetch houses for curfew config + check-in schedules
   const admin = createAdminClient();
   const { data: houses } = await admin
     .from("houses")
@@ -54,7 +49,6 @@ export default async function WorkspaceSettingsPage({
     .eq("is_active", true)
     .order("name");
 
-  // Fetch curfews for all houses
   const houseIds = (houses ?? []).map((h: { id: string }) => h.id);
   const { data: allCurfews } = houseIds.length > 0
     ? await admin
@@ -62,6 +56,113 @@ export default async function WorkspaceSettingsPage({
         .select("*")
         .in("house_id", houseIds)
     : { data: [] };
+
+  const paymentsEnabled = settings?.enable_payments !== false;
+
+  const sections: SettingsSectionDef[] = [
+    {
+      id: "general",
+      label: "General",
+      group: "Workspace",
+      content: (
+        <div className="space-y-4">
+          <GeneralSection workspace={workspace} />
+          <TimezoneCard workspaceId={workspace.id} settings={settings} />
+          <DeleteWorkspaceCard workspaceName={workspace.name} />
+        </div>
+      ),
+    },
+    {
+      id: "members",
+      label: "Members",
+      group: "Workspace",
+      content: (
+        <MembersSection members={members} pendingMembers={pendingMembers} />
+      ),
+    },
+    {
+      id: "billing",
+      label: "Billing",
+      group: "Workspace",
+      content: (
+        <BillingSection
+          billing={{
+            subscription_tier:
+              (workspace as { subscription_tier?: string | null })
+                .subscription_tier ?? null,
+            subscription_status:
+              (workspace as { subscription_status?: string | null })
+                .subscription_status ?? null,
+            stripe_customer_id:
+              (workspace as { stripe_customer_id?: string | null })
+                .stripe_customer_id ?? null,
+            stripe_subscription_id:
+              (workspace as { stripe_subscription_id?: string | null })
+                .stripe_subscription_id ?? null,
+            trial_ends_at:
+              (workspace as { trial_ends_at?: string | null })
+                .trial_ends_at ?? null,
+          }}
+        />
+      ),
+    },
+    {
+      id: "modules",
+      label: "Modules",
+      group: "Features",
+      content: <ModulesSection workspaceId={workspace.id} settings={settings} />,
+    },
+    ...(paymentsEnabled
+      ? [
+          {
+            id: "payments",
+            label: "Payments",
+            group: "Features",
+            content: (
+              <PaymentConfigSection workspaceId={workspace.id} config={paymentConfig} />
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "intake",
+      label: "Intake",
+      group: "Resident Onboarding",
+      content: <IntakeSection workspaceId={workspace.id} settings={settings} />,
+    },
+    {
+      id: "rules",
+      label: "Rules & Agreement",
+      group: "Resident Onboarding",
+      content: (
+        <RulesContractSection workspaceId={workspace.id} settings={settings} />
+      ),
+    },
+    {
+      id: "checkins",
+      label: "Check-ins",
+      group: "Resident Onboarding",
+      content: (
+        <CheckInsSection
+          workspaceId={workspace.id}
+          settings={settings}
+          houses={houses ?? []}
+        />
+      ),
+    },
+    {
+      id: "operations",
+      label: "Automation",
+      group: "House Operations",
+      content: <OperationsSection workspaceId={workspace.id} settings={settings} />,
+    },
+    {
+      id: "curfews",
+      label: "Curfews",
+      group: "House Operations",
+      content: <CurfewSection houses={houses ?? []} curfews={allCurfews ?? []} />,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -71,86 +172,9 @@ export default async function WorkspaceSettingsPage({
           Manage your workspace configuration
         </p>
       </div>
-
-      <Tabs defaultValue={defaultTab}>
-        <TabsList>
-          <TabsTrigger value="general">General</TabsTrigger>
-          <TabsTrigger value="onboarding">Onboarding</TabsTrigger>
-          {settings?.enable_payments !== false && (
-            <TabsTrigger value="payments">Payments</TabsTrigger>
-          )}
-          <TabsTrigger value="curfews">Curfews</TabsTrigger>
-          <TabsTrigger value="members">
-            Members
-            {pendingMembers.length > 0 && (
-              <span className="ml-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 text-xs font-medium text-orange-700">
-                {pendingMembers.length}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="billing">Billing</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="general">
-          <div className="space-y-4">
-            <GeneralSection workspace={workspace} />
-            <DeleteWorkspaceCard workspaceName={workspace.name} />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="onboarding">
-          <OnboardingSection
-            workspaceId={workspace.id}
-            settings={settings}
-            houses={houses ?? []}
-          />
-        </TabsContent>
-
-        {settings?.enable_payments !== false && (
-          <TabsContent value="payments">
-            <PaymentConfigSection
-              workspaceId={workspace.id}
-              config={paymentConfig}
-            />
-          </TabsContent>
-        )}
-
-        <TabsContent value="curfews">
-          <CurfewSection
-            houses={houses ?? []}
-            curfews={allCurfews ?? []}
-          />
-        </TabsContent>
-
-        <TabsContent value="members">
-          <MembersSection
-            members={members}
-            pendingMembers={pendingMembers}
-          />
-        </TabsContent>
-
-        <TabsContent value="billing">
-          <BillingSection
-            billing={{
-              subscription_tier:
-                (workspace as { subscription_tier?: string | null })
-                  .subscription_tier ?? null,
-              subscription_status:
-                (workspace as { subscription_status?: string | null })
-                  .subscription_status ?? null,
-              stripe_customer_id:
-                (workspace as { stripe_customer_id?: string | null })
-                  .stripe_customer_id ?? null,
-              stripe_subscription_id:
-                (workspace as { stripe_subscription_id?: string | null })
-                  .stripe_subscription_id ?? null,
-              trial_ends_at:
-                (workspace as { trial_ends_at?: string | null })
-                  .trial_ends_at ?? null,
-            }}
-          />
-        </TabsContent>
-      </Tabs>
+      <Suspense>
+        <SettingsShell sections={sections} defaultSection="general" />
+      </Suspense>
     </div>
   );
 }
