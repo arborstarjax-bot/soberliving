@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/auth";
+import { WorkspaceTimezoneSync } from "@/components/workspace-timezone-sync";
 import { redirect } from "next/navigation";
 import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
@@ -29,6 +30,7 @@ export default async function RulesLayout({
 
   return (
     <div className="min-h-dvh bg-background">
+      <WorkspaceTimezoneSync workspaceId={user.workspace_id} />
       {children}
     </div>
   );

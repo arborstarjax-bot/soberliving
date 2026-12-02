@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Check, X } from "lucide-react";
 import { reviewSignoff } from "@/app/(dashboard)/chores/actions";
 import { markNotificationRead } from "./actions";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface Props {
   signoffId: string;
@@ -21,7 +22,7 @@ interface Props {
 
 function formatDateTime(iso: string) {
   const d = new Date(iso);
-  return d.toLocaleString("en-US", { timeZone: "America/New_York",
+  return d.toLocaleString("en-US", { timeZone: getRenderTimezone(),
     month: "short",
     day: "numeric",
     hour: "numeric",

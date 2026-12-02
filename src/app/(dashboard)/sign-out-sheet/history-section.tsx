@@ -11,6 +11,7 @@ import {
   sliceForPage,
 } from "@/lib/cursor";
 import type { SessionUser } from "@/lib/types";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 interface SignOutRow {
   id: string;
@@ -77,6 +78,7 @@ export async function SignOutHistorySection({
   searchParams: Record<string, string | string[] | undefined>;
   pastCurfewOnly?: boolean;
 }) {
+  const tz = await getUserWorkspaceTimezone();
   const supabase = await createClient();
   const houseFilter = getAccessibleHouseFilter(user);
   const cursor = parseCursor(searchParams.c);
@@ -226,7 +228,7 @@ export async function SignOutHistorySection({
                   <p className={`mt-0.5 text-xs ${r.past_curfew ? "text-red-600 font-medium" : "text-muted-foreground"}`}>
                     Out{" "}
                     {new Date(r.time_out).toLocaleString(undefined, {
-                      timeZone: "America/New_York",
+                      timeZone: tz,
                       month: "short",
                       day: "numeric",
                       hour: "numeric",
@@ -236,7 +238,7 @@ export async function SignOutHistorySection({
                       <>
                         {" → In "}
                         {new Date(r.time_in).toLocaleString(undefined, {
-                          timeZone: "America/New_York",
+                          timeZone: tz,
                           month: "short",
                           day: "numeric",
                           hour: "numeric",

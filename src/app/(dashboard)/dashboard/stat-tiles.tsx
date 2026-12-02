@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 /**
  * Staff fallback dashboard — each stat tile and the recent-activity
@@ -302,6 +303,7 @@ export async function RecentActivitySection({
 }: {
   houseFilter: string[] | null;
 }) {
+  const tz = await getUserWorkspaceTimezone();
   const supabase = await createClient();
   let q = supabase
     .from("activity_log")
@@ -329,7 +331,7 @@ export async function RecentActivitySection({
                   <p>{entry.description}</p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(entry.created_at).toLocaleString("en-US", {
-                      timeZone: "America/New_York",
+                      timeZone: tz,
                     })}
                   </p>
                 </div>

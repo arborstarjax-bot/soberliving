@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccessibleHouseFilter } from "@/lib/permissions";
 import type { SessionUser } from "@/lib/types";
 import { SignInOnBehalfDialog } from "./sign-in-on-behalf-dialog";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 interface SignOutRow {
   id: string;
@@ -58,6 +59,8 @@ export async function CurrentlyOutSection({ user }: { user: SessionUser }) {
   const { data } = await query;
   const rows = (data ?? []) as unknown as SignOutRow[];
 
+  const tz = await getUserWorkspaceTimezone();
+
   return (
     <Card>
       <CardHeader>
@@ -100,7 +103,7 @@ export async function CurrentlyOutSection({ user }: { user: SessionUser }) {
                       <Clock className="h-3 w-3 shrink-0" />
                       Out since{" "}
                       {new Date(r.time_out).toLocaleString(undefined, {
-                        timeZone: "America/New_York",
+                        timeZone: tz,
                         month: "short",
                         day: "numeric",
                         hour: "numeric",

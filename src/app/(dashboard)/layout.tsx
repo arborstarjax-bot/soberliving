@@ -6,6 +6,7 @@ import { ResidentBottomNav } from "@/components/resident-bottom-nav";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
 import { NotificationBadge } from "./notification-badge";
+import { TimezoneSync } from "@/components/timezone-sync";
 import { BulletinBadge } from "./bulletin-badge";
 import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
@@ -150,6 +151,7 @@ export default async function DashboardLayout({
   if (isResident) {
     return (
       <div className="flex flex-col lg:flex-row h-dvh overflow-hidden">
+        <TimezoneSync timezone={wsSettings?.timezone} />
         {/* Desktop: sidebar. Mobile: bottom nav replaces it. Hidden
             when printing (e.g. a pass printout). */}
         <div className="contents print:hidden">
@@ -184,6 +186,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex flex-col lg:flex-row h-dvh overflow-hidden">
+      <TimezoneSync timezone={wsSettings?.timezone} />
       <div className="contents print:hidden">
         <Sidebar
           role={user.role}

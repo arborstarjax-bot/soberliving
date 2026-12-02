@@ -1,4 +1,5 @@
 import { requireAuth } from "@/lib/auth";
+import { WorkspaceTimezoneSync } from "@/components/workspace-timezone-sync";
 import { redirect } from "next/navigation";
 import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
@@ -49,6 +50,7 @@ export default async function CommitmentLayout({
 
   return (
     <div className="min-h-screen bg-background">
+      <WorkspaceTimezoneSync workspaceId={user.workspace_id} />
       <div className="container mx-auto p-4 lg:p-6 max-w-4xl">
         {children}
       </div>

@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { FileText, Download, Eye } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { DocumentDeleteButton } from "@/components/document-delete-button";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 // Staff-facing documents list used on the resident detail page. Like
 // the resident MyDocumentsView, signed URLs are generated server-side
@@ -46,6 +47,8 @@ export async function DocumentsList({ documents, canDelete = false }: DocumentsL
     })
   );
 
+  const tz = await getUserWorkspaceTimezone();
+
   return (
     <Card>
       <CardHeader>
@@ -70,7 +73,7 @@ export async function DocumentsList({ documents, canDelete = false }: DocumentsL
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{doc.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(doc.created_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })} •{" "}
+                        {new Date(doc.created_at).toLocaleDateString("en-US", { timeZone: tz })} •{" "}
                         {formatBytes(doc.file_size)}
                       </p>
                     </div>

@@ -16,6 +16,7 @@ import { DocumentsSection } from "./documents-section";
 import { SafetySection } from "./safety-section";
 import { StateSection } from "./state-section";
 import { ActivitySection } from "./activity-section";
+import { getUserWorkspaceTimezone } from "@/lib/workspace";
 
 /**
  * House detail shell. The house record + manager names paint
@@ -68,6 +69,8 @@ export default async function HouseDetailPage(props: PageProps<"/houses/[id]">) 
   const houseTimezone =
     (house as { timezone?: string | null }).timezone || undefined;
 
+  const tz = await getUserWorkspaceTimezone();
+
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
@@ -99,7 +102,7 @@ export default async function HouseDetailPage(props: PageProps<"/houses/[id]">) 
             <dt className="font-medium text-foreground/70">Created</dt>
             <dd>
               {new Date(house.created_at).toLocaleDateString("en-US", {
-                timeZone: "America/New_York",
+                timeZone: tz,
               })}
             </dd>
           </dl>

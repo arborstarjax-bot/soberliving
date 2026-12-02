@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ActivityLog } from "@/lib/types";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface Props {
   activity: ActivityLog[];
@@ -43,7 +44,7 @@ export function ResidentTimeline({ activity }: Props) {
             <div className="flex-1 min-w-0">
               <p className="text-sm">{entry.description}</p>
               <p className="text-xs text-muted-foreground">
-                {new Date(entry.created_at).toLocaleString("en-US", { timeZone: "America/New_York" })}
+                {new Date(entry.created_at).toLocaleString("en-US", { timeZone: getRenderTimezone() })}
               </p>
             </div>
           </div>

@@ -19,6 +19,7 @@ import {
   uploadHouseDocument,
   deleteHouseDocument,
 } from "./document-actions";
+import { getRenderTimezone } from "@/lib/timezone";
 
 export interface HouseDocument {
   id: string;
@@ -88,7 +89,7 @@ export function DocumentsList({
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground mt-1">
-                        {new Date(doc.created_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })} ·{" "}
+                        {new Date(doc.created_at).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })} ·{" "}
                         {formatSize(doc.size_bytes)}
                         {doc.uploader_name && <> · {doc.uploader_name}</>}
                       </p>

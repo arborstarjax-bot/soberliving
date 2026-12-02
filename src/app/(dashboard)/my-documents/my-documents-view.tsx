@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { uploadIntakeDocument } from "@/app/(intake)/actions";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { getRenderTimezone } from "@/lib/timezone";
 
 // We render View / Download as native anchor tags against pre-signed
 // Supabase URLs rather than routing through a server action on click.
@@ -120,7 +121,7 @@ export function MyDocumentsView({ groups, signedUrls }: Props) {
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{doc.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(doc.created_at).toLocaleDateString("en-US", { timeZone: "America/New_York" })} •{" "}
+                        {new Date(doc.created_at).toLocaleDateString("en-US", { timeZone: getRenderTimezone() })} •{" "}
                         {formatBytes(doc.file_size)}
                       </p>
                     </div>

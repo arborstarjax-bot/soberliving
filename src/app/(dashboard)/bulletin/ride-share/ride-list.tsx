@@ -23,6 +23,7 @@ import {
   reserveRideSeat,
   unreserveRideSeat,
 } from "./actions";
+import { getRenderTimezone } from "@/lib/timezone";
 
 interface Ride {
   id: string;
@@ -67,7 +68,7 @@ const DEST_LABEL: Record<Ride["destination_type"], string> = {
 function easternYMD(d: Date): { y: number; m: number; d: number } {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
+      timeZone: getRenderTimezone(),
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
@@ -101,7 +102,7 @@ function formatWhen(iso: string): string {
   const time = d.toLocaleTimeString(undefined, {
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "America/New_York",
+    timeZone: getRenderTimezone(),
   });
 
   if (sameYMD(dYMD, nowYMD)) return `Today · ${time}`;
@@ -112,7 +113,7 @@ function formatWhen(iso: string): string {
     month: "short",
     day: "numeric",
     year: dYMD.y !== nowYMD.y ? "numeric" : undefined,
-    timeZone: "America/New_York",
+    timeZone: getRenderTimezone(),
   });
   return `${datePart} · ${time}`;
 }
