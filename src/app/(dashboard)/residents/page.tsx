@@ -36,7 +36,7 @@ export default async function ResidentsPage({
           <h1 className="text-2xl font-bold">Residents</h1>
           <Suspense
             fallback={
-              <p className="text-muted-foreground">&nbsp;</p>
+              <p className="text-muted-foreground">Loading residents…</p>
             }
           >
             <ActiveCountLine user={user} />

@@ -1,6 +1,7 @@
 "use server";
 import { err, okVoid, type ActionResult } from "@/lib/action-result";
 import { requireAuth } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email";
 import { z } from "zod";
 
@@ -11,10 +12,34 @@ const bugReportSchema = z.object({
 });
 
 // App-store support channel: every logged-in user can file a bug /
-// help request / feedback. Delivered to the operator inbox via Resend.
-// Configured per-deployment; falls back to the original operator inbox.
-const SUPPORT_INBOX =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "arborstarjax@gmail.com";
+// help request / feedback. Delivered via Resend to the address in
+// NEXT_PUBLIC_SUPPORT_EMAIL when configured; otherwise to the
+// workspace owner's email so reports reach whoever runs the workspace
+// rather than any hardcoded inbox.
+async function resolveSupportInbox(user: {
+  workspace_id: string | null;
+  email?: string | null;
+}): Promise<string | null> {
+  const configured = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+  if (configured) return configured;
+  if (user.workspace_id) {
+    const admin = createAdminClient();
+    const { data: ws } = await admin
+      .from("workspaces")
+      .select("owner_id")
+      .eq("id", user.workspace_id)
+      .maybeSingle();
+    if (ws?.owner_id) {
+      const { data: owner } = await admin
+        .from("users")
+        .select("email")
+        .eq("id", ws.owner_id)
+        .maybeSingle();
+      if (owner?.email) return owner.email as string;
+    }
+  }
+  return user.email ?? null;
+}
 
 export async function submitBugReport(
   _prev: ActionResult | undefined,
@@ -48,8 +73,13 @@ export async function submitBugReport(
     details,
   ].join("\n");
 
+  const inbox = await resolveSupportInbox(user);
+  if (!inbox) {
+    return err("Support is not configured for this workspace yet — please contact your house manager directly.");
+  }
+
   const result = await sendEmail({
-    to: SUPPORT_INBOX,
+    to: inbox,
     subject: `[Sober Living ${label}] ${subject}`,
     text: body,
   });

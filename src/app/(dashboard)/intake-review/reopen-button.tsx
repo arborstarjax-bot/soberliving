@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { reopenIntakeApplication } from "./actions";
 
 /**
@@ -18,11 +19,14 @@ export function ReopenButton({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirmDialog();
 
-  function handleClick() {
-    const ok = confirm(
-      `Reopen ${userName}'s application?\n\nTheir application will return to Pending and they'll regain access to the app.`
-    );
+  async function handleClick() {
+    const ok = await confirm({
+      title: `Reopen ${userName}'s application?`,
+      body: "Their application will return to Pending and they'll regain access to the app.",
+      confirmLabel: "Reopen",
+    });
     if (!ok) return;
     setError(null);
     startTransition(async () => {
@@ -37,6 +41,7 @@ export function ReopenButton({
       <Button size="sm" variant="outline" onClick={handleClick} disabled={isPending}>
         {isPending ? "Reopening…" : "Reopen"}
       </Button>
+      {confirmDialog}
     </div>
   );
 }

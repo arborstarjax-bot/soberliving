@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -167,6 +168,7 @@ function RideCard({
   const isPast = ride.is_past;
 
   const [isPending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const [error, setError] = useState<string | null>(null);
 
   const handleToggleReserve = () => {
@@ -183,8 +185,8 @@ function RideCard({
     });
   };
 
-  const handleDelete = () => {
-    if (!confirm("Remove this ride share?")) return;
+  const handleDelete = async () => {
+    if (!(await confirm({ title: "Remove this ride share?", confirmLabel: "Remove", destructive: true }))) return;
     startTransition(async () => {
       const res = await deleteRideShare(ride.id);
       if (res.error) setError(res.error);
@@ -331,6 +333,7 @@ function RideCard({
           </div>
         </div>
       </div>
+      {confirmDialog}
     </article>
   );
 }
