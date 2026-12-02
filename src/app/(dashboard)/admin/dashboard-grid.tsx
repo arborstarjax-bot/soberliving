@@ -358,7 +358,10 @@ function ExpandCard({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <Card>
+    // Expanded cards span the full grid width: at 2-per-row mobile
+    // density the person rows inside (name + destination + time)
+    // are unreadable squeezed into half a phone screen.
+    <Card className={open ? "col-span-full" : undefined}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}

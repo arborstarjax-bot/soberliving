@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,16 +50,28 @@ export function ScrollableTabs({
         {children}
       </div>
       {canScrollLeft && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-background to-transparent"
-        />
+        <button
+          type="button"
+          aria-label="Scroll tabs left"
+          onClick={() =>
+            ref.current?.scrollBy({ left: -200, behavior: "smooth" })
+          }
+          className="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-background to-transparent flex items-center justify-start pl-0.5 text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
       )}
       {canScrollRight && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent"
-        />
+        <button
+          type="button"
+          aria-label="Scroll tabs right"
+          onClick={() =>
+            ref.current?.scrollBy({ left: 200, behavior: "smooth" })
+          }
+          className="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent flex items-center justify-end pr-0.5 text-muted-foreground hover:text-foreground"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       )}
     </div>
   );
