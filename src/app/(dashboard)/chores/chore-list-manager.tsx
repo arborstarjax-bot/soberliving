@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import {
   addChoreTask,
   removeChoreTask,
@@ -150,6 +151,7 @@ function ChoreCard({
   rooms: Room[];
   excludedRoomIds: string[];
 }) {
+  const confirm = useConfirm();
   const [addState, addAction, addPending] = useActionState(
     addChoreTask,
     undefined
@@ -222,16 +224,18 @@ function ChoreCard({
               size="sm"
               className="text-muted-foreground hover:text-destructive"
               disabled={isArchiving}
-              onClick={() => {
+              onClick={async () => {
                 if (
-                  confirm(
-                    `Archive "${chore.name}"? It will no longer appear in rotations.`
-                  )
-                ) {
-                  startArchive(() => {
-                    archiveChore(chore.id);
-                  });
-                }
+                  !(await confirm({
+                    title: `Archive "${chore.name}"?`,
+                    body: "It will no longer appear in rotations.",
+                    destructive: true,
+                  }))
+                )
+                  return;
+                startArchive(() => {
+                  archiveChore(chore.id);
+                });
               }}
               title="Archive chore"
             >

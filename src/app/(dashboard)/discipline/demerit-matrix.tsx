@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { compressImage } from "@/lib/compress-image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -58,13 +59,14 @@ interface Demerit {
 }
 
 interface Props {
-  houses: { id: string; name: string }[];
+  houses: { id: string; name: string; timezone?: string | null }[];
   residents: Resident[];
   demerits: Demerit[];
   userRole: string;
 }
 
 export function DemeritMatrix({ houses, residents, demerits, userRole }: Props) {
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
   const [selectedResident, setSelectedResident] = useState<Resident | null>(null);
   const [selectedDemeritIndex, setSelectedDemeritIndex] = useState<number | null>(null);
@@ -340,14 +342,23 @@ export function DemeritMatrix({ houses, residents, demerits, userRole }: Props) 
                         <Button
                           variant="destructive"
                           disabled={isPending}
-                          onClick={() =>
+                          onClick={async () => {
+                            // Confirm must resolve BEFORE the transition
+                            // starts — awaiting it inside startTransition
+                            // deadlocks (the dialog's state update is part
+                            // of the very transition waiting on it).
+                            if (
+                              !(await confirm({
+                                title: "Delete this demerit?",
+                                destructive: true,
+                              }))
+                            )
+                              return;
                             startTransition(async () => {
-                              if (confirm("Delete this demerit?")) {
-                                await deleteDemerit(editingDemerit.id);
-                                setEditingDemerit(null);
-                              }
-                            })
-                          }
+                              await deleteDemerit(editingDemerit.id);
+                              setEditingDemerit(null);
+                            });
+                          }}
                         >
                           <Trash2 className="h-4 w-4 mr-1" /> Delete
                         </Button>
@@ -404,7 +415,7 @@ function AddDemeritDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  houses: { id: string; name: string }[];
+  houses: { id: string; name: string; timezone?: string | null }[];
   residents: Resident[];
   preselectedResident: Resident | null;
 }) {
@@ -438,6 +449,10 @@ function AddDemeritDialog({
   const resolvedResident = preselectedResident ?? residents.find((r) => r.id === selectedResident) ?? null;
   const resolvedHouseId = resolvedResident?.house_id ?? "";
   const resolvedHouseName = houses.find((h) => h.id === resolvedHouseId)?.name ?? "";
+  // Restriction start follows the resident's house calendar, not the
+  // workspace timezone — see create-restriction-dialog for why.
+  const resolvedHouseTz = houses.find((h) => h.id === resolvedHouseId)?.timezone;
+  const restrictionStartDefault = getHouseToday(resolvedHouseTz ?? undefined);
 
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.files?.[0];
@@ -648,7 +663,7 @@ function AddDemeritDialog({
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <Label className="text-xs">Start Date</Label>
-                    <Input name="restriction_start" type="date" className="h-8 text-xs" defaultValue={getHouseToday()} />
+                    <Input key={`${resolvedHouseId}-${restrictionStartDefault}`} name="restriction_start" type="date" className="h-8 text-xs" defaultValue={restrictionStartDefault} />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">End Date</Label>

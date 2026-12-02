@@ -118,10 +118,10 @@ export function formatDateOnly(
 /**
  * Returns today's date string (YYYY-MM-DD) in the given IANA timezone.
  */
-export function getHouseToday(timezone: string = DEFAULT_TIMEZONE): string {
+export function getHouseToday(timezone?: string): string {
   const now = new Date();
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
+    timeZone: timezone ?? getRenderTimezone(),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -133,7 +133,7 @@ export function getHouseToday(timezone: string = DEFAULT_TIMEZONE): string {
 /**
  * Returns yesterday's date string (YYYY-MM-DD) in the given IANA timezone.
  */
-export function getHouseYesterday(timezone: string = DEFAULT_TIMEZONE): string {
+export function getHouseYesterday(timezone?: string): string {
   // First get today's date in the target timezone, then subtract 1 day.
   // This avoids the bug where setDate() on a UTC Date gives wrong results
   // for timezones ahead of UTC.
@@ -169,11 +169,11 @@ export function isoDateInTz(
  * Returns today's day-of-week name (e.g. "monday") in the given timezone.
  */
 export function getHouseDayOfWeek(
-  timezone: string = DEFAULT_TIMEZONE
+  timezone?: string
 ): string {
   const now = new Date();
   const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
+    timeZone: timezone ?? getRenderTimezone(),
     weekday: "long",
   });
   return formatter.format(now).toLowerCase();

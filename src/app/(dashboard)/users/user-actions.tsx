@@ -3,6 +3,7 @@
 import { useTransition, useState } from "react";
 import { changeUserRole, deactivateUser, assignManagerToHouses } from "./actions";
 import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +34,7 @@ export function UserActions({
   assignedHouseIds,
 }: Props) {
   const [isPending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const [showHouseAssign, setShowHouseAssign] = useState(false);
   const [assignState, assignAction, assignPending] = useActionState(
     assignManagerToHouses,
@@ -85,8 +87,15 @@ export function UserActions({
           <DropdownMenuItem
             className="text-destructive"
             disabled={isPending}
-            onClick={() => {
-              if (confirm("Deactivate this user? They will lose access.")) {
+            onClick={async () => {
+              if (
+                await confirm({
+                  title: "Deactivate this user?",
+                  body: "They will lose access.",
+                  confirmLabel: "Deactivate",
+                  destructive: true,
+                })
+              ) {
                 startTransition(() => { deactivateUser(userId); });
               }
             }}
@@ -95,6 +104,7 @@ export function UserActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {confirmDialog}
 
       <Dialog open={showHouseAssign} onOpenChange={setShowHouseAssign}>
         <DialogContent>

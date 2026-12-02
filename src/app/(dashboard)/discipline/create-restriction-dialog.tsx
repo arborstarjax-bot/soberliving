@@ -26,7 +26,7 @@ const RESTRICTION_TYPES = [
 ];
 
 interface Props {
-  houses: { id: string; name: string }[];
+  houses: { id: string; name: string; timezone?: string | null }[];
   residents: { id: string; full_name: string; house_id: string }[];
 }
 
@@ -41,6 +41,12 @@ export function CreateRestrictionDialog({ houses, residents }: Props) {
     : residents;
 
   const isHouseCommitment = restrictionType === "house_commitment";
+
+  // Start date must follow the selected house's calendar, not the
+  // workspace timezone — otherwise a restriction in a house one or
+  // more hours behind the workspace can start a day early/late.
+  const selectedHouseTz = houses.find((h) => h.id === selectedHouse)?.timezone;
+  const startDateDefault = getHouseToday(selectedHouseTz ?? undefined);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -118,10 +124,11 @@ export function CreateRestrictionDialog({ houses, residents }: Props) {
             <div className="space-y-2">
               <Label>Start Date *</Label>
               <Input
+                key={`${selectedHouse}-${startDateDefault}`}
                 name="start_date"
                 type="date"
                 required
-                defaultValue={getHouseToday()}
+                defaultValue={startDateDefault}
               />
             </div>
             <div className="space-y-2">

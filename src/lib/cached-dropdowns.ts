@@ -32,6 +32,7 @@ export const HOUSES_ACTIVE_TAG = "houses:active";
 export interface CachedHouse {
   id: string;
   name: string;
+  timezone?: string | null;
 }
 
 export function getCachedActiveHouses(workspaceId?: string | null): Promise<CachedHouse[]> {
@@ -41,7 +42,7 @@ export function getCachedActiveHouses(workspaceId?: string | null): Promise<Cach
       const admin = createAdminClient();
       let q = admin
         .from("houses")
-        .select("id, name")
+        .select("id, name, timezone")
         .eq("is_active", true)
         .order("name");
       if (workspaceId) q = q.eq("workspace_id", workspaceId);

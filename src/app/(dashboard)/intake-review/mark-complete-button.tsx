@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { markIntakeComplete } from "./actions";
 
 export function MarkCompleteButton({
@@ -12,10 +13,17 @@ export function MarkCompleteButton({
   userName: string;
 }) {
   const [isPending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const [error, setError] = useState<string | null>(null);
 
-  function handleClick() {
-    if (!confirm(`Mark intake as complete for ${userName}? This will skip the resident signature step.`)) {
+  async function handleClick() {
+    if (
+      !(await confirm({
+        title: `Mark intake as complete for ${userName}?`,
+        body: "This will skip the resident signature step.",
+        confirmLabel: "Mark Complete",
+      }))
+    ) {
       return;
     }
 
@@ -40,6 +48,7 @@ export function MarkCompleteButton({
         {isPending ? "Completing…" : "Mark Complete"}
       </Button>
       {error && <span className="text-xs text-destructive">{error}</span>}
+      {confirmDialog}
     </>
   );
 }

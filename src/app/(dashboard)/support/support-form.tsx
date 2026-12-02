@@ -13,8 +13,7 @@ const CATEGORIES = [
   { value: "feedback", label: "Send feedback", icon: MessageSquare },
 ] as const;
 
-const supportEmail =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "arborstarjax@gmail.com";
+const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null;
 
 export function SupportForm() {
   const [state, action, pending] = useActionState(submitBugReport, undefined);
@@ -107,14 +106,20 @@ export function SupportForm() {
             {pending ? "Sending…" : "Send to support"}
           </Button>
           <p className="text-xs text-center text-muted-foreground">
-            Emails go straight to the operator inbox. You can also{" "}
-            <a
-              href={`mailto:${supportEmail}?subject=Sober%20Living%20support`}
-              className="underline underline-offset-2"
-            >
-              write to {supportEmail}
-            </a>{" "}
-            directly.
+            {supportEmail ? (
+              <>
+                Emails go straight to the operator inbox. You can also{" "}
+                <a
+                  href={`mailto:${supportEmail}?subject=Sober%20Living%20support`}
+                  className="underline underline-offset-2"
+                >
+                  write to {supportEmail}
+                </a>{" "}
+                directly.
+              </>
+            ) : (
+              "Your report is emailed to your workspace administrator."
+            )}
           </p>
         </form>
       )}

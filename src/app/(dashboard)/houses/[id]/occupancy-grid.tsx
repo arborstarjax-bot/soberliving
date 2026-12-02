@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -463,18 +464,21 @@ function UnassignBedButton({
   residentName: string;
   bedLabel: string;
 }) {
+  const confirm = useConfirm();
   const [isPending, startTransition] = useTransition();
 
-  function handleUnassign() {
+  async function handleUnassign() {
     if (
-      confirm(
-        `Unassign ${residentName} from ${bedLabel}? They can be reassigned to another bed.`
-      )
+      !(await confirm({
+        title: `Unassign ${residentName} from ${bedLabel}?`,
+        body: "They can be reassigned to another bed.",
+      }))
     ) {
-      startTransition(() => {
-        vacateBed(assignmentId);
-      });
+      return;
     }
+    startTransition(() => {
+      vacateBed(assignmentId);
+    });
   }
 
   return (

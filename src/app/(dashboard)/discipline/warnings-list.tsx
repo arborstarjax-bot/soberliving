@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Pencil, Trash2, AlertTriangle, Loader2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ interface Props {
 
 export function WarningsList({ warnings, canEdit = false }: Props) {
   const [pending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirmDialog();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editReason, setEditReason] = useState("");
   const [editNotes, setEditNotes] = useState("");
@@ -60,8 +62,8 @@ export function WarningsList({ warnings, canEdit = false }: Props) {
     });
   }
 
-  function onDelete(id: string) {
-    if (!confirm("Delete this warning? This cannot be undone.")) return;
+  async function onDelete(id: string) {
+    if (!(await confirm({ title: "Delete this warning?", body: "This cannot be undone.", confirmLabel: "Delete", destructive: true }))) return;
     startTransition(async () => {
       const r = await deleteWarning(id);
       if (r.error) setError(r.error);
@@ -199,6 +201,7 @@ export function WarningsList({ warnings, canEdit = false }: Props) {
           </div>
         </DialogContent>
       </Dialog>
+      {confirmDialog}
     </>
   );
 }

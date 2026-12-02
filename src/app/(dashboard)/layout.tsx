@@ -7,6 +7,7 @@ import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getWorkspace, getWorkspaceSettings } from "@/lib/workspace";
 import { NotificationBadge } from "./notification-badge";
 import { TimezoneSync } from "@/components/timezone-sync";
+import { ConfirmProvider } from "@/components/confirm-provider";
 import { BulletinBadge } from "./bulletin-badge";
 import { hasPendingIntakeAcknowledgments } from "@/lib/intake-acknowledgments";
 
@@ -150,6 +151,7 @@ export default async function DashboardLayout({
 
   if (isResident) {
     return (
+      <ConfirmProvider>
       <div className="flex flex-col lg:flex-row h-dvh overflow-hidden">
         <TimezoneSync timezone={wsSettings?.timezone} />
         {/* Desktop: sidebar. Mobile: bottom nav replaces it. Hidden
@@ -181,10 +183,12 @@ export default async function DashboardLayout({
           />
         </div>
       </div>
+      </ConfirmProvider>
     );
   }
 
   return (
+    <ConfirmProvider>
     <div className="flex flex-col lg:flex-row h-dvh overflow-hidden">
       <TimezoneSync timezone={wsSettings?.timezone} />
       <div className="contents print:hidden">
@@ -206,5 +210,6 @@ export default async function DashboardLayout({
         </div>
       </main>
     </div>
+    </ConfirmProvider>
   );
 }
