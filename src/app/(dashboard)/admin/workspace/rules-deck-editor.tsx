@@ -106,7 +106,7 @@ export function RulesDeckEditor({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0"
+                className="h-9 w-9 lg:h-7 lg:w-7 p-0"
                 disabled={i === 0}
                 onClick={() => update(move(drafts, i, i - 1))}
                 aria-label="Move slide up"
@@ -117,7 +117,7 @@ export function RulesDeckEditor({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0"
+                className="h-9 w-9 lg:h-7 lg:w-7 p-0"
                 disabled={i === drafts.length - 1}
                 onClick={() => update(move(drafts, i, i + 1))}
                 aria-label="Move slide down"
@@ -128,7 +128,7 @@ export function RulesDeckEditor({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 p-0 text-destructive"
+                className="h-9 w-9 lg:h-7 lg:w-7 p-0 text-destructive"
                 onClick={() => update(drafts.filter((_, j) => j !== i))}
                 aria-label="Delete slide"
               >

@@ -167,7 +167,7 @@ function SupplyGroup({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 w-7 p-0 text-destructive"
+                      className="h-9 w-9 lg:h-7 lg:w-7 p-0 text-destructive"
                       disabled={isPending}
                       onClick={async () => {
                         if (

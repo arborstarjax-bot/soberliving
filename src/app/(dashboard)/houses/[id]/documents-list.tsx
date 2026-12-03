@@ -125,7 +125,7 @@ export function DocumentsList({
                       aria-disabled={!url}
                       className={cn(
                         buttonVariants({ variant: "ghost", size: "sm" }),
-                        "h-8 w-8 p-0",
+                        "h-10 w-10 lg:h-8 lg:w-8 p-0",
                         !url && "pointer-events-none opacity-50"
                       )}
                     >
@@ -135,7 +135,7 @@ export function DocumentsList({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-8 w-8 p-0 text-destructive"
+                        className="h-10 w-10 lg:h-8 lg:w-8 p-0 text-destructive"
                         disabled={isPending}
                         onClick={async () => {
                           if (
