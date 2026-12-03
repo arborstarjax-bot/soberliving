@@ -244,7 +244,7 @@ function UnassignButton({ assignmentId }: { assignmentId: string }) {
     <button
       type="button"
       disabled={pending}
-      className="inline-flex items-center justify-center h-5 w-5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+      className="inline-flex items-center justify-center h-8 w-8 lg:h-5 lg:w-5 rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
       title="Unassign"
       onClick={async () => {
         if (

@@ -151,7 +151,7 @@ export function MyDocumentsView({ groups, signedUrls }: Props) {
                       aria-disabled={!url}
                       className={cn(
                         buttonVariants({ variant: "ghost", size: "sm" }),
-                        "h-8 w-8 p-0",
+                        "h-10 w-10 lg:h-8 lg:w-8 p-0",
                         !url && "pointer-events-none opacity-50"
                       )}
                     >

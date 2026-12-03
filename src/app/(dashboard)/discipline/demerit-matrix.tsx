@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Pencil, Trash2, CheckCircle, X } from "lucide-react";
 import {
-  createDemerit,
+  createDemeritsBatch,
   editDemerit,
   deleteDemerit,
   markDemeritWorkedOff,
@@ -539,15 +539,11 @@ function AddDemeritDialog({
     startTransition(async () => {
       setSubmitError(null);
       // Submit demerit(s) — call server action directly to properly await each
-      const count = Math.max(1, Math.min(10, demeritCount));
-      let created = 0;
-      for (let i = 0; i < count; i++) {
-        const result = await createDemerit(undefined, formData);
-        if (result?.error) {
-          setSubmitError(`Created ${created} of ${count} demerits. Error: ${result.error}`);
-          return;
-        }
-        created++;
+      formData.set("batch_count", String(demeritCount));
+      const result = await createDemeritsBatch(undefined, formData);
+      if (result?.error) {
+        setSubmitError(result.error);
+        return;
       }
 
       // If restriction checkbox is checked, also submit the restriction (after all demerits)

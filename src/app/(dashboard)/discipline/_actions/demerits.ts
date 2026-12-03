@@ -2,6 +2,7 @@
 import { err, ok, okVoid, type ActionResult } from "@/lib/action-result";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireAuth } from "@/lib/auth";
 import { canAccessHouse } from "@/lib/permissions";
@@ -57,50 +58,158 @@ export async function createDemerit(
 
   if (error) return err(error.message);
 
-  await logActivity({
-    houseId: parsed.data.house_id,
-    residentId: parsed.data.resident_id,
-    actorId: user.id,
-    eventType: "demerit_issued",
-    entityType: "demerit",
-    entityId: data.id,
-    description: `${parsed.data.points}-point demerit issued to ${resident?.full_name} by ${user.full_name}: ${parsed.data.reason}`,
-    metadata: { points: parsed.data.points, reason: parsed.data.reason },
+  // Side effects are deferred with after() so the mutation response
+  // returns as soon as the row exists — awaiting three notification
+  // fan-outs here kept the caller's transition pending for seconds
+  // (and, batched in a loop, could stall it entirely).
+  after(async () => {
+    await logActivity({
+      houseId: parsed.data.house_id,
+      residentId: parsed.data.resident_id,
+      actorId: user.id,
+      eventType: "demerit_issued",
+      entityType: "demerit",
+      entityId: data.id,
+      description: `${parsed.data.points}-point demerit issued to ${resident?.full_name} by ${user.full_name}: ${parsed.data.reason}`,
+      metadata: { points: parsed.data.points, reason: parsed.data.reason },
+    });
+
+    // Notify the resident that they received a demerit (manual issuance; the
+    // auto-missed-chore path in generateMissedChoreDemerits already sends its
+    // own notification).
+    const { data: residentUser } = await supabase
+      .from("residents")
+      .select("user_id")
+      .eq("id", parsed.data.resident_id)
+      .single();
+
+    if (residentUser?.user_id) {
+      await sendNotification({
+        userId: residentUser.user_id,
+        type: "demerit_issued",
+        title: "Demerit Issued",
+        message: `You received a ${parsed.data.points}-point demerit: ${parsed.data.reason}`,
+        actionUrl: "/discipline",
+        entityType: "demerit",
+        entityId: data.id,
+      });
+    }
+
+    await notifyHouseStaff(
+      parsed.data.house_id,
+      {
+        type: "demerit_issued",
+        title: "Demerit Issued",
+        message: `${parsed.data.points}-point demerit issued to ${resident?.full_name ?? "resident"}: ${parsed.data.reason}`,
+        actionUrl: "/discipline",
+        entityType: "demerit",
+        entityId: data.id,
+      },
+      { excludeUserId: user.id }
+    );
   });
 
-  // Notify the resident that they received a demerit (manual issuance; the
-  // auto-missed-chore path in generateMissedChoreDemerits already sends its
-  // own notification).
-  const { data: residentUser } = await supabase
-    .from("residents")
-    .select("user_id")
-    .eq("id", parsed.data.resident_id)
-    .single();
+  revalidatePath("/discipline");
+  revalidatePath(`/residents/${parsed.data.resident_id}`);
+  return okVoid();
+}
 
-  if (residentUser?.user_id) {
-    await sendNotification({
-      userId: residentUser.user_id,
-      type: "demerit_issued",
-      title: "Demerit Issued",
-      message: `You received a ${parsed.data.points}-point demerit: ${parsed.data.reason}`,
-      actionUrl: "/discipline",
-      entityType: "demerit",
-      entityId: data.id,
-    });
+/**
+ * Batch variant for the matrix's "issue N identical demerits" flow.
+ * One validation, one multi-row insert, one revalidation — the old
+ * client loop fired N server actions each with its own revalidatePath,
+ * which left the form transition pending far longer than necessary.
+ */
+export async function createDemeritsBatch(
+  _prevState: ActionResult | undefined,
+  formData: FormData
+) {
+  const user = await requireAuth();
+  if (user.role === "resident") return err("Not authorized");
+  const parsed = createDemeritSchema.safeParse({
+    resident_id: formData.get("resident_id"),
+    house_id: formData.get("house_id"),
+    points: formData.get("points"),
+    reason: formData.get("reason"),
+    category: formData.get("category") || undefined,
+  });
+
+  if (!parsed.success) return err(parsed.error.issues[0].message);
+  if (!canAccessHouse(user, parsed.data.house_id)) {
+    return err("Not authorized");
   }
 
-  await notifyHouseStaff(
-    parsed.data.house_id,
-    {
-      type: "demerit_issued",
-      title: "Demerit Issued",
-      message: `${parsed.data.points}-point demerit issued to ${resident?.full_name ?? "resident"}: ${parsed.data.reason}`,
-      actionUrl: "/discipline",
-      entityType: "demerit",
-      entityId: data.id,
-    },
-    { excludeUserId: user.id }
+  const count = Math.max(
+    1,
+    Math.min(10, Number(formData.get("batch_count")) || 1)
   );
+
+  const supabase = await createClient();
+
+  const { data: resident } = await supabase
+    .from("residents")
+    .select("full_name, user_id")
+    .eq("id", parsed.data.resident_id)
+    .eq("house_id", parsed.data.house_id)
+    .maybeSingle();
+  if (!resident) return err("Resident not found in this house");
+
+  const notes = formData.get("notes") as string | null;
+  const photoUrl = formData.get("photo_url") as string | null;
+
+  const rows = Array.from({ length: count }, () => ({
+    ...parsed.data,
+    issued_by: user.id,
+    ...(notes ? { notes } : {}),
+    ...(photoUrl ? { photo_url: photoUrl } : {}),
+  }));
+
+  const { data: inserted, error } = await supabase
+    .from("demerits")
+    .insert(rows)
+    .select("id");
+
+  if (error) return err(error.message);
+
+  const firstId = inserted?.[0]?.id;
+
+  after(async () => {
+    await logActivity({
+      houseId: parsed.data.house_id,
+      residentId: parsed.data.resident_id,
+      actorId: user.id,
+      eventType: "demerit_issued",
+      entityType: "demerit",
+      entityId: firstId,
+      description: `${count}x ${parsed.data.points}-point demerit issued to ${resident.full_name} by ${user.full_name}: ${parsed.data.reason}`,
+      metadata: { points: parsed.data.points, reason: parsed.data.reason, count },
+    });
+
+    if (resident.user_id) {
+      await sendNotification({
+        userId: resident.user_id,
+        type: "demerit_issued",
+        title: "Demerit Issued",
+        message: `You received ${count > 1 ? `${count}x ` : ""}a ${parsed.data.points}-point demerit: ${parsed.data.reason}`,
+        actionUrl: "/discipline",
+        entityType: "demerit",
+        entityId: firstId,
+      });
+    }
+
+    await notifyHouseStaff(
+      parsed.data.house_id,
+      {
+        type: "demerit_issued",
+        title: "Demerit Issued",
+        message: `${count > 1 ? `${count}x ` : ""}${parsed.data.points}-point demerit issued to ${resident.full_name}: ${parsed.data.reason}`,
+        actionUrl: "/discipline",
+        entityType: "demerit",
+        entityId: firstId,
+      },
+      { excludeUserId: user.id }
+    );
+  });
 
   revalidatePath("/discipline");
   revalidatePath(`/residents/${parsed.data.resident_id}`);
@@ -174,14 +283,16 @@ export async function deleteDemerit(demeritId: string) {
 
   if (error) return err(error.message);
 
-  await logActivity({
-    houseId: demerit.house_id,
-    residentId: demerit.resident_id,
-    actorId: user.id,
-    eventType: "demerit_deleted",
-    entityType: "demerit",
-    entityId: demeritId,
-    description: `Demerit deleted by ${user.full_name}`,
+  after(async () => {
+    await logActivity({
+      houseId: demerit.house_id,
+      residentId: demerit.resident_id,
+      actorId: user.id,
+      eventType: "demerit_deleted",
+      entityType: "demerit",
+      entityId: demeritId,
+      description: `Demerit deleted by ${user.full_name}`,
+    });
   });
 
   revalidatePath("/discipline");
